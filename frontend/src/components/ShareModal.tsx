@@ -14,7 +14,6 @@ import {
   Send,
   Loader2,
   Clock,
-  ShieldCheck,
   Share2,
 } from "lucide-react";
 
@@ -170,10 +169,10 @@ function OpenShareModal({ onClose, post }: ShareModalProps) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-2xl dark:border-slate-800 dark:bg-[#131B2E] transition-all scale-100 flex flex-col max-h-[90vh]"
+        className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-2xl transition-all scale-100 flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        {error && <div role="alert" className="flex items-center justify-between gap-2 text-sm text-red-700 dark:text-red-300">
+        {error && <div role="alert" className="flex items-center justify-between gap-2 text-sm text-red-700">
           {error}
           <button className="min-h-11 min-w-11 font-bold" onClick={() => {
             setLoading(true);
@@ -182,13 +181,13 @@ function OpenShareModal({ onClose, post }: ShareModalProps) {
           }}>Retry</button>
         </div>}
         {/* Modal Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800/80">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
               <Share2 className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              <h3 className="text-sm font-bold text-slate-900">
                 Share Post
               </h3>
               <p className="text-[11px] text-slate-400 font-normal">
@@ -199,7 +198,7 @@ function OpenShareModal({ onClose, post }: ShareModalProps) {
 
           <button
             onClick={onClose}
-            className="grid min-h-11 min-w-11 place-items-center rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition"
+            className="grid min-h-11 min-w-11 place-items-center rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
             aria-label="Close share dialog"
           >
             <X className="h-4 w-4" />
@@ -208,15 +207,15 @@ function OpenShareModal({ onClose, post }: ShareModalProps) {
 
         {/* Copy Link Option */}
         <div className="mt-4">
-          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             Post Link
           </label>
-          <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-1.5 dark:border-slate-800 dark:bg-slate-900/60">
+          <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-1.5">
             <input
               type="text"
               readOnly
               value={postUrl}
-              className="w-full bg-transparent px-2.5 text-xs text-slate-600 dark:text-slate-300 truncate focus:outline-none select-all"
+              className="w-full bg-transparent px-2.5 text-xs text-slate-600 truncate focus:outline-none select-all"
             />
             <button
               onClick={handleCopy}
@@ -244,7 +243,7 @@ function OpenShareModal({ onClose, post }: ShareModalProps) {
         {/* Send in Direct Message */}
         <div className="mt-5 flex-1 min-h-0 flex flex-col">
           <div className="flex items-center justify-between mb-2">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <label className="text-xs font-semibold text-slate-700">
               Send in Direct Message
             </label>
             <span className="text-[10px] text-slate-400 font-medium">
@@ -260,7 +259,7 @@ function OpenShareModal({ onClose, post }: ShareModalProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search following or recent chats..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-9 pr-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none dark:border-slate-800 dark:bg-slate-900/60 dark:text-white transition"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-9 pr-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none transition"
             />
           </div>
 
@@ -279,7 +278,7 @@ function OpenShareModal({ onClose, post }: ShareModalProps) {
                 return (
                   <div
                     key={person.username}
-                    className="flex items-center justify-between p-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition border border-transparent hover:border-slate-100 dark:hover:border-slate-800"
+                    className="flex items-center justify-between p-2 rounded-2xl hover:bg-slate-50 transition border border-transparent hover:border-slate-100"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 font-bold text-xs text-white overflow-hidden shadow-2xs">
@@ -298,19 +297,17 @@ function OpenShareModal({ onClose, post }: ShareModalProps) {
 
                       <div className="min-w-0">
                         <div className="flex items-center gap-1 truncate">
-                          <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          <span className="text-xs font-bold text-slate-900 truncate">
                             {person.full_name}
                           </span>
-                          {person.is_id_verified && (
-                            <ShieldCheck className="h-3 w-3 text-emerald-500 shrink-0" />
-                          )}
+                          {person.is_id_verified && (<span className="verified" aria-label="Verified" title="Verified">✓</span>)}
                         </div>
                         <div className="flex items-center gap-1.5 text-[10px] text-slate-400 truncate">
                           <span>@{person.username}</span>
                           {person.isRecent && (
                             <>
                               <span>•</span>
-                              <span className="inline-flex items-center gap-0.5 text-blue-600 dark:text-blue-400 font-semibold">
+                              <span className="inline-flex items-center gap-0.5 text-blue-600 font-semibold">
                                 <Clock className="h-2.5 w-2.5" />
                                 <span>Recent</span>
                               </span>
@@ -325,7 +322,7 @@ function OpenShareModal({ onClose, post }: ShareModalProps) {
                       disabled={isSent || isSending}
                       className={`flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer shrink-0 ${
                         isSent
-                          ? "bg-emerald-50 text-emerald-600 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/60"
+                          ? "bg-emerald-50 text-emerald-600 border border-emerald-200/60   "
                           : "bg-blue-600 text-white hover:bg-blue-700 shadow-xs"
                       } disabled:cursor-default`}
                     >

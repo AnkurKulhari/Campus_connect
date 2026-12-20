@@ -77,7 +77,7 @@ def upload_media(file: UploadFile, folder: str = "campusconnect/posts") -> dict:
                         logging.error("Rejected asset cleanup failed: %s", type(exc).__name__)
                     raise HTTPException(
                         status_code=400,
-                        detail="Media rejected: File violates CampusConnect safety guidelines (explicit or prohibited content detected)."
+                        detail="Media rejected: File violates Unitter safety guidelines (explicit or prohibited content detected)."
                     )
     except HTTPException:
         raise

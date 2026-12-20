@@ -98,7 +98,7 @@ export function PostMediaCarousel({ media }: PostMediaCarouselProps) {
             setLightboxOpen(true);
           }}
           onContextMenu={(e) => e.preventDefault()}
-          className="relative w-full rounded-2xl overflow-hidden bg-slate-950/5 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center cursor-pointer select-none group shadow-xs"
+          className="relative w-full rounded-2xl overflow-hidden bg-slate-950/5 border border-slate-200/80 flex items-center justify-center cursor-pointer select-none group shadow-xs"
         >
           {item.media_type === "video" ? (
             <video
@@ -146,7 +146,7 @@ export function PostMediaCarousel({ media }: PostMediaCarouselProps) {
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onContextMenu={(e) => e.preventDefault()}
-      className="relative w-full h-[70vh] min-h-[380px] max-h-[800px] rounded-2xl overflow-hidden bg-slate-950/80 border border-slate-200/80 dark:border-slate-800 shadow-md select-none group focus:outline-none flex items-center justify-center"
+      className="relative w-full h-[70vh] min-h-[380px] max-h-[800px] rounded-2xl overflow-hidden bg-slate-950/80 border border-slate-200/80 shadow-md select-none group focus:outline-none flex items-center justify-center"
     >
       {/* Scroll-Snap Track: 100% flush slides, 0 glitching, native momentum physics */}
       <div

@@ -22,8 +22,6 @@ import {
   Send,
   Search,
   ArrowLeft,
-  ShieldCheck,
-  GraduationCap,
   MoreVertical,
   Ban,
   Check,
@@ -36,14 +34,7 @@ import {
   Copy,
   Trash2,
   X,
-  Sparkles,
 } from "lucide-react";
-
-const STARTER_PROMPTS = [
-  "👋 Hey! Saw your profile on CampusConnect.",
-  "🤝 Hey, are you working on any hackathon projects?",
-  "📚 Hey, do you have notes for this semester?",
-];
 
 function MessagesContent() {
   const { user } = useAuth();
@@ -120,7 +111,7 @@ function MessagesContent() {
       // If a newer fetch or send operation has started, drop this stale response!
       if (seq !== fetchSeqRef.current || convId !== currentConvIdRef.current) return;
       if (isInitial || msgs.length < 50) setHasOlder(msgs.length === 50);
-      
+
       // Check for incoming new messages during polling
       if (!isInitial && msgs.length > 0) {
         const newest = msgs[msgs.length - 1];
@@ -220,7 +211,7 @@ function MessagesContent() {
             }
           }
           if (typeof window !== "undefined") {
-            window.dispatchEvent(new Event("campusconnect-unread-update"));
+            window.dispatchEvent(new Event("unitter-unread-update"));
           }
         }
         maxKnownMsgIdRef.current = Math.max(maxKnownMsgIdRef.current, highestMsgId);
@@ -366,7 +357,7 @@ function MessagesContent() {
         setMessages((prev) => prev.map((m) => ids.includes(m.id) ? { ...m, is_read: true } : m));
         setConversations((prev) => prev.map((conv) => conv.id === activeId
           ? { ...conv, unread_count: Math.max(0, conv.unread_count - ids.length) } : conv));
-        window.dispatchEvent(new Event("campusconnect-unread-update"));
+        window.dispatchEvent(new Event("unitter-unread-update"));
       } catch (err) {
         console.warn("Read receipts unavailable", err);
       }
@@ -666,32 +657,16 @@ function MessagesContent() {
     : thread;
 
   return (
-    <div
-      className={`mx-auto max-w-5xl h-[calc(100dvh-4rem)] md:h-[calc(100dvh-5rem)] ${
-        activeConv
-          ? "p-0 md:px-4 md:py-6"
-          : "px-2 sm:px-4 py-3 sm:py-6 pb-20 md:pb-6"
-      }`}
-    >
-      <div
-        className={`flex h-full overflow-hidden bg-white dark:bg-slate-900 ${
-          activeConv
-            ? "rounded-none md:rounded-2xl border-0 md:border md:border-slate-200 md:dark:border-slate-800 shadow-none md:shadow-xs"
-            : "rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs"
-        }`}
-      >
+    <div className="inbox">
+      <div className="mailbox">
         {/* Left Column: Conversation List */}
         <div
-          className={`w-full md:w-80 lg:w-96 flex-col border-r border-slate-200 dark:border-slate-800 ${
+          className={`threads w-full md:w-80 lg:w-96 flex-col  ${
             activeConv ? "hidden md:flex" : "flex"
           }`}
         >
-          {/* Header & Search */}
-          <div className="p-4 border-b border-slate-200 dark:border-slate-800">
-            <h1 className="text-lg font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-              <span>Direct Messages</span>
-            </h1>
+          <div className="thread-tools">
+            <h1>Messages</h1>
             <div className="relative mt-3">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <input
@@ -699,19 +674,20 @@ function MessagesContent() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search conversations..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none"
               />
             </div>
 
-            {/* DM Category Tabs: Following vs Requests */}
-            <div className="flex items-center gap-1 mt-3 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+            {/* Conversation filters */}
+            <div className="thread-tabs">
               <button
                 type="button"
+                aria-pressed={dmTab === "following"}
                 onClick={() => setDmTab("following")}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition relative ${
                   dmTab === "following"
-                    ? "bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-2xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                    ? "bg-white  text-blue-600  shadow-2xs"
+                    : "text-slate-600  hover:text-slate-900 "
                 }`}
               >
                 Following ({followingConvs.length})
@@ -721,11 +697,12 @@ function MessagesContent() {
               </button>
               <button
                 type="button"
+                aria-pressed={dmTab === "requests"}
                 onClick={() => setDmTab("requests")}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition relative ${
                   dmTab === "requests"
-                    ? "bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-2xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                    ? "bg-white  text-blue-600  shadow-2xs"
+                    : "text-slate-600  hover:text-slate-900 "
                 }`}
               >
                 Requests ({requestConvs.length})
@@ -737,7 +714,7 @@ function MessagesContent() {
           </div>
 
           {/* Conversation List Scrollable */}
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-850">
+          <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
             {loadingConvs ? (
               <div className="flex h-48 items-center justify-center">
                 <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
@@ -749,8 +726,8 @@ function MessagesContent() {
                   {searchQuery
                     ? "No matching conversations."
                     : dmTab === "requests"
-                    ? "No message requests. Direct messages from classmates outside your following list will appear here."
-                    : "No conversations with classmates you follow yet. Visit student profiles or Alumni Circle to connect!"}
+                    ? "No requests yet."
+                    : "Messages from people you follow will appear here."}
                 </p>
               </div>
             ) : (
@@ -764,9 +741,9 @@ function MessagesContent() {
                       setActiveConv(conv);
                       router.replace(`/messages?id=${conv.id}`, { scroll: false });
                     }}
-                    className={`w-full flex items-start gap-3 p-3.5 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
+                    className={`w-full flex items-start gap-3 p-3.5 text-left transition hover:bg-slate-50  ${
                       isSelected
-                        ? "bg-blue-50/80 dark:bg-slate-800"
+                        ? "current-thread "
                         : ""
                     }`}
                   >
@@ -789,18 +766,18 @@ function MessagesContent() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1">
                         <span
-                          className={`text-xs truncate ${
+                          className={`text-[15px] truncate ${
                             conv.unread_count > 0
-                              ? "font-extrabold text-blue-600 dark:text-blue-400"
-                              : "font-bold text-slate-900 dark:text-slate-100"
+                              ? "font-extrabold text-blue-600 "
+                              : "font-bold text-slate-900 "
                           }`}
                         >
                           {p.full_name}
                         </span>
                         <span
-                          className={`text-[10px] shrink-0 ${
+                          className={`text-xs shrink-0 ${
                             conv.unread_count > 0
-                              ? "font-bold text-blue-600 dark:text-blue-400"
+                              ? "font-bold text-blue-600 "
                               : "text-slate-400"
                           }`}
                         >
@@ -813,7 +790,7 @@ function MessagesContent() {
                       <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
                         <span className="truncate">@{p.username}</span>
                         {p.year && (
-                          <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 text-[9px] font-semibold text-slate-600 dark:text-slate-300 shrink-0">
+                          <span className="rounded-full bg-slate-100 px-1.5 py-0.2 text-[9px] font-semibold text-slate-600 shrink-0">
                             {p.year}
                           </span>
                         )}
@@ -821,10 +798,10 @@ function MessagesContent() {
 
                       <div className="flex items-center justify-between gap-2 mt-1">
                         <p
-                          className={`text-xs truncate ${
+                          className={`text-[15px] truncate ${
                             conv.unread_count > 0
-                              ? "font-bold text-slate-900 dark:text-slate-100"
-                              : "text-slate-600 dark:text-slate-400"
+                              ? "font-bold text-slate-900 "
+                              : "text-slate-600 "
                           }`}
                         >
                           {(() => {
@@ -837,7 +814,7 @@ function MessagesContent() {
                           })()}
                         </p>
                         {conv.unread_count > 0 && (
-                          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white shrink-0 shadow-2xs">
+                          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white shrink-0 shadow-2xs">
                             {conv.unread_count}
                           </span>
                         )}
@@ -848,7 +825,7 @@ function MessagesContent() {
               })
             )}
             {hasMoreChats && (
-              <button className="min-h-11 w-full text-sm font-semibold text-blue-600 dark:text-blue-400" onClick={loadMoreChats} disabled={loadingMoreChats}>
+              <button className="min-h-11 w-full text-sm font-semibold text-blue-600" onClick={loadMoreChats} disabled={loadingMoreChats}>
                 {loadingMoreChats ? "Loading..." : "Load more chats"}
               </button>
             )}
@@ -857,7 +834,7 @@ function MessagesContent() {
 
         {/* Right Column: Active Chat Window (Mobile Full Viewport & Desktop Embedded) */}
         <div
-          className={`flex-col h-full bg-slate-50/50 dark:bg-slate-950 ${
+          className={`conversation min-w-0 flex-col h-full bg-slate-50/50  ${
             activeConv
               ? "fixed inset-0 z-50 flex h-[100dvh] md:static md:z-auto md:flex-1 md:h-full"
               : "hidden md:flex md:flex-1"
@@ -866,14 +843,14 @@ function MessagesContent() {
           {activeConv ? (
             <>
               {/* Chat Header */}
-              <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3 sm:px-4 py-2.5 sm:py-3 dark:border-slate-800 dark:bg-slate-900 shadow-2xs shrink-0">
-                <div className="flex items-center gap-2.5 sm:gap-3">
+              <div className="chat-head flex items-center justify-between border-b border-slate-200 px-3 sm:px-4 py-2.5 sm:py-3 shadow-2xs shrink-0">
+                <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                   <button
                     onClick={() => {
                       setActiveConv(null);
                       router.replace("/messages", { scroll: false });
                     }}
-                    className="md:hidden rounded-full p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[44px] min-w-[44px] flex items-center justify-center -ml-1"
+                    className="md:hidden rounded-full p-2 text-slate-600 hover:bg-slate-100 min-h-[44px] min-w-[44px] flex items-center justify-center -ml-1"
                     aria-label="Back to conversations"
                   >
                     <ArrowLeft className="h-5 w-5" />
@@ -896,30 +873,26 @@ function MessagesContent() {
                     )}
                   </Link>
 
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <Link
                         href={`/profile/${activeConv.participant.username}`}
-                        className="font-bold text-xs sm:text-sm text-slate-900 hover:underline dark:text-slate-100"
+                        className="chat-name font-bold text-slate-900 hover:underline"
                       >
                         {activeConv.participant.full_name}
                       </Link>
-                      {activeConv.participant.is_id_verified && (
-                        <span title="Verified Student ID">
-                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                        </span>
-                      )}
+                      {activeConv.participant.is_id_verified && (<span className="verified" aria-label="Verified" title="Verified">✓</span>)}
                     </div>
 
-                    <div className="flex items-center gap-2 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
-                      <span>@{activeConv.participant.username}</span>
+                    <div className="flex items-center gap-2 text-[10px] sm:text-[11px] text-slate-500">
+                      <span className="truncate">@{activeConv.participant.username}</span>
                       {activeConv.participant.is_alumni || activeConv.participant.year === "Alumni" ? (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-blue-50 px-2 py-0.2 text-[9px] sm:text-[10px] font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-                          <GraduationCap className="h-2.5 w-2.5" />
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-blue-50 px-2 py-0.2 text-[9px] sm:text-[10px] font-semibold text-blue-700">
+
                           <span>Alumni</span>
                         </span>
                       ) : activeConv.participant.year ? (
-                        <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.2 text-[9px] sm:text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+                        <span className="rounded-full bg-slate-100 px-2 py-0.2 text-[9px] sm:text-[10px] font-semibold text-slate-600">
                           {activeConv.participant.year}
                         </span>
                       ) : null}
@@ -937,8 +910,8 @@ function MessagesContent() {
                     }}
                     className={`rounded-full p-2 transition min-h-[44px] min-w-[44px] flex items-center justify-center ${
                       inChatSearchOpen
-                        ? "bg-blue-50 text-blue-600 dark:bg-slate-800 dark:text-blue-400"
-                        : "text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                        ? "bg-blue-50 text-blue-600  "
+                        : "text-slate-400 hover:bg-slate-100 hover:text-slate-700  "
                     }`}
                     title="Search in conversation"
                     aria-label="Search conversation messages"
@@ -949,12 +922,12 @@ function MessagesContent() {
                   {/* Sound Toggle */}
                   <button
                     onClick={toggleSound}
-                    className="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition min-h-[44px] min-w-[44px] flex items-center justify-center"
+                    className="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition min-h-[44px] min-w-[44px] flex items-center justify-center"
                     title={soundOn ? "Mute chat sounds" : "Enable chat sounds"}
                     aria-label={soundOn ? "Mute sounds" : "Enable sounds"}
                   >
                     {soundOn ? (
-                      <Volume2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                      <Volume2 className="h-4 w-4 text-blue-600" />
                     ) : (
                       <VolumeX className="h-4 w-4 text-slate-400" />
                     )}
@@ -964,17 +937,17 @@ function MessagesContent() {
                   <div className="relative">
                     <button
                       onClick={() => setMenuOpen(!menuOpen)}
-                      className="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                      className="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 min-h-[44px] min-w-[44px] flex items-center justify-center"
                       aria-label="More options"
                     >
                       <MoreVertical className="h-4 w-4" />
                     </button>
 
                     {menuOpen && (
-                      <div className="absolute right-0 top-full mt-1 w-44 rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-800 dark:bg-slate-900 z-20">
+                      <div className="absolute right-0 top-full mt-1 w-44 rounded-xl border border-slate-200 bg-white py-1 shadow-lg z-20">
                         <Link
                           href={`/profile/${activeConv.participant.username}`}
-                          className="block px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                          className="block px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"
                           onClick={() => setMenuOpen(false)}
                         >
                           View Full Profile
@@ -984,7 +957,7 @@ function MessagesContent() {
                             setMenuOpen(false);
                             handleBlockUser();
                           }}
-                          className="w-full flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                          className="w-full flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50"
                         >
                           <Ban className="h-3.5 w-3.5" />
                           <span>{activeConv.blocked_by_me ? "Unblock" : "Block"} User</span>
@@ -997,7 +970,7 @@ function MessagesContent() {
 
               {/* In-Chat Search Bar */}
               {inChatSearchOpen && (
-                <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2 dark:border-slate-800 dark:bg-slate-900/90 animate-in fade-in duration-150 shrink-0">
+                <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2 animate-in fade-in duration-150 shrink-0">
                   <Search className="h-3.5 w-3.5 text-slate-400" />
                   <input
                     type="text"
@@ -1005,7 +978,7 @@ function MessagesContent() {
                     onChange={(e) => setInChatSearchQuery(e.target.value)}
                     placeholder="Search messages in this chat..."
                     autoFocus
-                    className="flex-1 bg-transparent text-xs text-slate-900 placeholder-slate-400 focus:outline-none dark:text-slate-100"
+                    className="flex-1 bg-transparent text-xs text-slate-900 placeholder-slate-400 focus:outline-none"
                   />
                   {inChatSearchQuery && (
                     <span className="text-[10px] text-slate-400">
@@ -1017,7 +990,7 @@ function MessagesContent() {
                       setInChatSearchOpen(false);
                       setInChatSearchQuery("");
                     }}
-                    className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 min-h-[36px] min-w-[36px] flex items-center justify-center"
+                    className="text-slate-400 hover:text-slate-700 min-h-[36px] min-w-[36px] flex items-center justify-center"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -1026,10 +999,10 @@ function MessagesContent() {
 
               {/* Message Request / Follow Back Banner */}
               {!activeConv.blocked_by_me && activeConv.participant.is_following === false && (
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900/60 px-4 py-3 shrink-0">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-amber-50 border-b border-amber-200 px-4 py-3 shrink-0">
                   <div className="flex items-center gap-2">
-                    <UserPlus className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                    <p className="text-xs text-amber-900 dark:text-amber-200">
+                    <UserPlus className="h-4 w-4 text-amber-600 shrink-0" />
+                    <p className="text-xs text-amber-900">
                       <span className="font-bold">@{activeConv.participant.username}</span> is not in your following list.
                     </p>
                   </div>
@@ -1061,7 +1034,7 @@ function MessagesContent() {
                     <button
                       type="button"
                       onClick={handleBlockUser}
-                      className="flex-1 sm:flex-initial rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                      className="flex-1 sm:flex-initial rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
                     >
                       Block
                     </button>
@@ -1070,9 +1043,9 @@ function MessagesContent() {
               )}
 
               {/* Message List - Single Pure Scroll Container */}
-              <div className="flex-1 overflow-y-auto p-3 sm:p-4 overscroll-contain">
+              <div className="chat-log flex-1 overflow-y-auto overscroll-contain">
                 {hasOlder && !loadingMessages && thread.length > 0 && (
-                  <button className="min-h-11 w-full text-sm font-semibold text-blue-600 dark:text-blue-400" onClick={loadOlder} disabled={loadingOlder}>
+                  <button className="min-h-11 w-full text-sm font-semibold text-blue-600" onClick={loadOlder} disabled={loadingOlder}>
                     {loadingOlder ? "Loading..." : "Load earlier messages"}
                   </button>
                 )}
@@ -1082,37 +1055,9 @@ function MessagesContent() {
                   </div>
                 ) : visibleMessages.length === 0 ? (
                   <div className="flex h-full flex-col items-center justify-center text-center text-slate-400 py-12">
-                    <MessageSquare className="h-10 w-10 opacity-30 mb-2 text-blue-500" />
-                    <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                      {inChatSearchQuery ? "No messages found matching search." : "No messages yet."}
+                    <p className="text-base font-semibold text-slate-900">
+                      {inChatSearchQuery ? "No messages match your search." : "Start a conversation with " + activeConv.participant.full_name + "."}
                     </p>
-                    {!inChatSearchQuery && (
-                      <div className="mt-4 max-w-sm space-y-2">
-                        <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-500 mb-2">
-                          <Sparkles className="h-3 w-3 text-blue-500" />
-                          <span>Campus Conversation Starters</span>
-                        </div>
-                        {STARTER_PROMPTS.map((prompt, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => {
-                              setInputText(prompt);
-                              setTimeout(() => {
-                                if (textareaRef.current) {
-                                  textareaRef.current.style.height = "auto";
-                                  textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 128)}px`;
-                                  textareaRef.current.focus();
-                                }
-                              }, 0);
-                            }}
-                            className="w-full text-left rounded-xl border border-slate-200/90 bg-white p-2.5 text-xs text-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-400 transition"
-                          >
-                            {prompt}
-                          </button>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 ) : (
                   visibleMessages.map((msg, index) => {
@@ -1147,7 +1092,7 @@ function MessagesContent() {
                         {/* Day Divider Pill */}
                         {isNewDay && (
                           <div className="my-3 flex items-center justify-center">
-                            <span className="rounded-full bg-slate-200/60 dark:bg-slate-800/80 px-3 py-0.5 text-[10px] font-bold text-slate-500 tracking-wider">
+                            <span className="rounded-full bg-slate-200/60 px-3 py-0.5 text-[10px] font-bold text-slate-500 tracking-wider">
                               {formatDateDivider(msg.created_at)}
                             </span>
                           </div>
@@ -1164,7 +1109,7 @@ function MessagesContent() {
                               <button
                                 type="button"
                                 onClick={() => handleCopyText(msg.id, msg.content)}
-                                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/50 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition"
+                                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/50 transition"
                                 title={copiedId === msg.id ? "Copied!" : "Copy text"}
                                 aria-label="Copy message"
                               >
@@ -1177,7 +1122,7 @@ function MessagesContent() {
                               <button
                                 type="button"
                                 onClick={() => handleDeleteMessage(msg.id)}
-                                className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                                className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
                                 title="Unsend message"
                                 aria-label="Unsend message"
                               >
@@ -1196,14 +1141,14 @@ function MessagesContent() {
                               e.preventDefault();
                               setActiveMsgAction(msg);
                             }}
-                            className={`max-w-[82%] sm:max-w-[72%] px-3.5 py-1.5 text-xs sm:text-sm leading-relaxed shadow-2xs whitespace-pre-wrap break-words select-text transition-all ${
+                            className={`bubble ${isMe ? "outgoing" : "incoming"} max-w-[82%] sm:max-w-[72%] px-3.5 py-1.5 text-xs sm:text-sm leading-relaxed shadow-2xs whitespace-pre-wrap break-words select-text transition-all ${
                               pressingMsgId === msg.id ? "scale-[0.97] opacity-90 " : ""
                             }${
                               isMe
                                 ? `bg-blue-600 text-white rounded-2xl ${
                                     isSameSenderAsPrev ? "rounded-tr-xs" : ""
                                   } ${isSameSenderAsNext ? "rounded-br-xs" : ""}`
-                                : `bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200/90 dark:border-slate-800 rounded-2xl ${
+                                : `bg-white  text-slate-900  border border-slate-200/90  rounded-2xl ${
                                     isSameSenderAsPrev ? "rounded-tl-xs" : ""
                                   } ${isSameSenderAsNext ? "rounded-bl-xs" : ""}`
                             }`}
@@ -1212,7 +1157,7 @@ function MessagesContent() {
                             {/* Integrated Timestamp & Read Receipts */}
                             <span
                               className={`float-right ml-2.5 translate-y-0.5 inline-flex items-center gap-0.5 text-[10px] select-none shrink-0 ${
-                                isMe ? "text-blue-100/80" : "text-slate-400 dark:text-slate-500"
+                                isMe ? "text-blue-100/80" : "text-slate-400 "
                               }`}
                             >
                               <span>{formatMessageTime(msg.created_at)}</span>
@@ -1238,7 +1183,7 @@ function MessagesContent() {
                               <button
                                 type="button"
                                 onClick={() => handleCopyText(msg.id, msg.content)}
-                                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/50 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition"
+                                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/50 transition"
                                 title={copiedId === msg.id ? "Copied!" : "Copy text"}
                                 aria-label="Copy message"
                               >
@@ -1260,7 +1205,7 @@ function MessagesContent() {
 
               {/* Error Callout */}
               {error && (
-                <div className="mx-4 mb-2 flex items-center gap-2 rounded-xl bg-rose-50 p-2 text-xs text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 shrink-0">
+                <div className="mx-4 mb-2 flex items-center gap-2 rounded-xl bg-rose-50 p-2 text-xs text-rose-600 shrink-0">
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                   <span>{error}</span>
                 </div>
@@ -1269,7 +1214,7 @@ function MessagesContent() {
               {/* Chat Input Bar (Sticky at bottom, auto-expanding textarea) */}
               <form
                 onSubmit={handleSendMessage}
-                className="flex items-end gap-2 border-t border-slate-200 bg-white p-2.5 sm:p-3 pb-3 dark:border-slate-800 dark:bg-slate-900 shrink-0"
+                className="compose-message flex items-end gap-2 border-t border-slate-200 bg-white p-2.5 sm:p-3 pb-3 shrink-0"
               >
                 <textarea
                   ref={textareaRef}
@@ -1283,9 +1228,9 @@ function MessagesContent() {
                     }
                   }}
                   disabled={activeConv.blocked_by_me}
-                  placeholder={activeConv.blocked_by_me ? "Unblock from the chat menu to send messages" : "Type a message..."}
+                  placeholder={activeConv.blocked_by_me ? "Unblock from the chat menu to send messages" : "Write a message…"}
                   maxLength={2000}
-                  className="flex-1 max-h-32 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 overflow-y-auto leading-relaxed"
+                  className="flex-1 max-h-32 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none overflow-y-auto leading-relaxed"
                 />
                 <button
                   type="submit"
@@ -1298,17 +1243,10 @@ function MessagesContent() {
               </form>
             </>
           ) : (
-            /* Empty State when no conversation selected */
-            <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 mb-4 shadow-xs">
-                <MessageSquare className="h-8 w-8" />
-              </div>
-              <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
-                Your Direct Messages
-              </h2>
-              <p className="mt-1 text-xs text-slate-500 max-w-sm leading-relaxed">
-                Send private messages to batchmates, reach out to alumni for career advice, or collaborate with team members on hackathons and college projects.
-              </p>
+            <div className="chat-idle">
+              <h2>Your inbox</h2>
+              <p>Open a conversation or find someone to message.</p>
+              <Link className="press" href="/search">Find people</Link>
             </div>
           )}
         </div>
@@ -1319,11 +1257,11 @@ function MessagesContent() {
             onClick={() => setActiveMsgAction(null)}
           >
             <div
-              className="w-full rounded-3xl bg-white dark:bg-slate-900 p-4 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-2.5 animate-in slide-in-from-bottom-6 duration-200"
+              className="w-full rounded-3xl bg-white p-4 shadow-2xl border border-slate-200 space-y-2.5 animate-in slide-in-from-bottom-6 duration-200"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Message snippet preview */}
-              <div className="px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/80 rounded-2xl max-h-24 overflow-y-auto leading-relaxed">
+              <div className="px-3.5 py-2.5 text-xs text-slate-600 bg-slate-100/80 rounded-2xl max-h-24 overflow-y-auto leading-relaxed">
                 {activeMsgAction.content}
               </div>
 
@@ -1335,7 +1273,7 @@ function MessagesContent() {
                     handleCopyText(activeMsgAction.id, activeMsgAction.content);
                     setActiveMsgAction(null);
                   }}
-                  className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-100 transition min-h-[48px] active:scale-[0.99]"
+                  className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-800 transition min-h-[48px] active:scale-[0.99]"
                 >
                   <Copy className="h-4 w-4 text-slate-500" />
                   <span>{copiedId === activeMsgAction.id ? "Copied!" : "Copy Text"}</span>
@@ -1350,7 +1288,7 @@ function MessagesContent() {
                       setActiveMsgAction(null);
                       handleDeleteMessage(msgId);
                     }}
-                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-sm font-bold text-rose-600 dark:text-rose-400 transition min-h-[48px] active:scale-[0.99]"
+                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 text-sm font-bold text-rose-600 transition min-h-[48px] active:scale-[0.99]"
                   >
                     <Trash2 className="h-4 w-4 text-rose-500" />
                     <span>Unsend Message</span>
@@ -1361,7 +1299,7 @@ function MessagesContent() {
                 <button
                   type="button"
                   onClick={() => setActiveMsgAction(null)}
-                  className="w-full py-3 px-4 rounded-2xl border border-slate-200 dark:border-slate-800 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition min-h-[48px]"
+                  className="w-full py-3 px-4 rounded-2xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition min-h-[48px]"
                 >
                   Cancel
                 </button>

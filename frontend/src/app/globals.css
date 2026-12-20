@@ -1,48 +1,67 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@theme {
+  --font-sans: "DM Sans Variable", -apple-system, "Segoe UI", sans-serif;
+  --color-slate-50: #f7f8fc;
+  --color-slate-100: #eef0f7;
+  --color-slate-200: #d9ddea;
+  --color-slate-300: #b9c0d4;
+  --color-slate-400: #69738d;
+  --color-slate-500: #59627e;
+  --color-slate-600: #46516e;
+  --color-slate-700: #353f60;
+  --color-slate-800: #262e4a;
+  --color-slate-900: #1c233e;
+  --color-blue-50: #f1f3fa;
+  --color-blue-100: #e5e9f6;
+  --color-blue-200: #cdd5eb;
+  --color-blue-300: #9caed4;
+  --color-blue-400: #7389b9;
+  --color-blue-500: #5e74a5;
+  --color-blue-600: #53699b;
+  --color-blue-700: #415681;
+  --color-blue-800: #30416b;
+  --color-blue-900: #1c233e;
+}
 
 :root {
-  --background: #F8FAFC; /* Modern clean slate-50 */
-  --foreground: #0F172A; /* Crisp deep slate text */
-  --card-bg: #FFFFFF;
-  --card-subtle: #F1F5F9;
-  --border-color: #E2E8F0;
-  --accent-primary: #2563EB; /* Crisp Royal Blue */
-  --accent-primary-hover: #1D4ED8;
-  --text-muted: #64748B;
+  --ink: #1c233e;
+  --blue: #53699b;
+  --lime: #dfed89;
+  --pale: #f8fae9;
+  --mist: #eff1f9;
+  --line: #cbd0de;
+  --muted: #555f79;
+  --rule: 1.6px solid var(--ink);
+  --lift: 3px 4px 0 var(--ink);
 }
-
-.dark {
-  --background: #0B0F19; /* Sleek midnight navy slate */
-  --foreground: #F8FAFC; /* Pure crisp text */
-  --card-bg: #131B2E;    /* Dark modern surface */
-  --card-subtle: #1A243B;
-  --border-color: #1E293B;
-  --accent-primary: #3B82F6; /* Vibrant modern blue */
-  --accent-primary-hover: #60A5FA;
-  --text-muted: #94A3B8;
+body { color: var(--ink); background: var(--mist); font-family: var(--font-sans); letter-spacing: -.018em; }
+h1, h2, h3, h4 { letter-spacing: -.04em; }
+button, select, summary { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+::selection { background: var(--ink); color: white; }
+img, video { -webkit-touch-callout: none; user-select: none; -webkit-user-drag: none; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 32px; line-height: 1; font-weight: 880; letter-spacing: -.075em; color: var(--ink); width: fit-content; }
+.press, .sheet button[type=submit] {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  border-radius: 99px; padding: 0 25px; min-height: 48px;
+  background: var(--blue); color: white; border: var(--rule); box-shadow: var(--lift);
+  font-size: 16px; font-weight: 680; letter-spacing: -.02em;
+  transition: translate .15s, box-shadow .15s, background .15s;
 }
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  letter-spacing: -0.01em;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-/* Media Download & Drag Protection across the app */
-img, video {
-  -webkit-touch-callout: none !important; /* Disables iOS long-press "Save to Photos" sheet */
-  -webkit-user-select: none !important;
-  user-select: none !important;
-  -webkit-user-drag: none !important;
-}
-
+.press.paper { background: white; color: var(--ink); }
+.press:hover, .sheet button[type=submit]:enabled:hover { translate: 1px 2px; box-shadow: 2px 2px var(--ink); }
+.press:active, .sheet button[type=submit]:active { translate: 3px 4px; box-shadow: none; }
+.press:disabled, .sheet button[type=submit]:disabled { opacity: .65; }
+.switcher { display: flex; align-items: center; padding: 4px; background: white; border: var(--rule); border-radius: 100px; box-shadow: var(--lift); }
+.switcher button, .switcher a { padding: 0 20px; display: grid; place-items: center; height: 42px; border-radius: 50px; font-weight: 650; font-size: 15px; }
+.switcher :where(button,a):hover { background: var(--mist); }
+.switcher [aria-pressed=true], .switcher [aria-current=page] { background: var(--blue); color: white; }
 @media (pointer: coarse) {
-  button, a[aria-label] {
-    min-width: 44px;
-    min-height: 44px;
-  }
+  button, a[aria-label] { min-width: 44px; min-height: 44px; }
+  input, textarea, select { font-size: max(16px, 1em); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

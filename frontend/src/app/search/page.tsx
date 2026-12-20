@@ -9,11 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { UserProfile } from "@/types";
 import {
   Search,
-  GraduationCap,
-  ShieldCheck,
   MessageSquare,
-  UserPlus,
-  UserCheck,
   Loader2,
   Users,
 } from "lucide-react";
@@ -104,17 +100,7 @@ function SearchContent() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:py-8 pb-24 lg:pb-8">
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2.5">
-          <Users className="h-7 w-7 text-blue-600 dark:text-blue-400" />
-          <span>Find Students & Alumni</span>
-        </h1>
-        <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-          Search peers, batchmates, and graduated seniors across Inderprastha Engineering College.
-        </p>
-      </div>
-
+      <h1 className="page-title mb-6">Find people</h1>
       {/* Search Input Bar */}
       <div className="relative mb-5">
         <Search className="absolute left-4 top-3.5 h-5 w-5 text-slate-400" />
@@ -123,7 +109,7 @@ function SearchContent() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by name, username, branch (CSE/IT), or interests..."
-          className="w-full rounded-2xl border border-slate-200 bg-white pl-12 pr-4 py-3 text-xs sm:text-sm text-slate-900 placeholder-slate-400 shadow-2xs focus:border-blue-500 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+          className="w-full rounded-2xl border border-slate-200 bg-white pl-12 pr-4 py-3 text-xs sm:text-sm text-slate-900 placeholder-slate-400 shadow-2xs focus:border-blue-500 focus:outline-none"
         />
       </div>
 
@@ -133,7 +119,7 @@ function SearchContent() {
         <div className="flex items-center gap-2">
           {(["all", "students", "alumni"] as const).map((r) => {
             const label =
-              r === "all" ? "All Campus" : r === "students" ? "Current Students" : "Alumni";
+              r === "all" ? "Everyone" : r === "students" ? "Current Students" : "Alumni";
             const isSelected = role === r;
             return (
               <button
@@ -142,7 +128,7 @@ function SearchContent() {
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                   isSelected
                     ? "bg-blue-600 text-white shadow-xs"
-                    : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                    : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50    "
                 }`}
               >
                 {label}
@@ -161,8 +147,8 @@ function SearchContent() {
                 onClick={() => setBranch(b)}
                 className={`shrink-0 rounded-full px-3.5 py-1 text-[11px] font-semibold transition ${
                   isSelected
-                    ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
-                    : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                    ? "bg-slate-900 text-white  "
+                    : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50    "
                 }`}
               >
                 {b}
@@ -173,7 +159,7 @@ function SearchContent() {
       </div>
 
       {/* Results Count */}
-      <div className="mb-4 text-xs font-semibold text-slate-500 dark:text-slate-400">
+      <div className="mb-4 text-xs font-semibold text-slate-500">
         Found {total} {total === 1 ? "result" : "results"}
       </div>
 
@@ -184,15 +170,15 @@ function SearchContent() {
           <p className="text-xs text-slate-500">Searching campus directory...</p>
         </div>
       ) : users.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 p-12 text-center dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div className="rounded-2xl border border-dashed border-slate-300 p-12 text-center bg-white">
           <Users className="mx-auto h-12 w-12 text-slate-400 mb-2" />
-          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+          <h3 className="text-base font-bold text-slate-900">
             No Students Found
           </h3>
           <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
             {query
               ? `No members matching "${query}". Try searching by department (CSE, IT), roll number, or name.`
-              : "Type a name, roll number, or department above to search the IPEC network."}
+              : "Type a name, roll number, or department above to search Unitter."}
           </p>
         </div>
       ) : (
@@ -200,7 +186,7 @@ function SearchContent() {
           {users.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500"
+              className="directory-card flex flex-col justify-between p-5"
             >
               <div>
                 {/* Header: Avatar + Verification */}
@@ -224,10 +210,10 @@ function SearchContent() {
 
                   {item.is_id_verified && (
                     <span
-                      title="Verified Student ID"
-                      className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                      title="Verified ID"
+                      className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700"
                     >
-                      <ShieldCheck className="h-3 w-3" />
+
                       <span>Verified</span>
                     </span>
                   )}
@@ -237,16 +223,16 @@ function SearchContent() {
                 <div className="mt-3">
                   <Link
                     href={`/profile/${item.username}`}
-                    className="font-bold text-sm text-slate-900 hover:underline dark:text-slate-100 block truncate"
+                    className="font-bold text-sm text-slate-900 hover:underline block truncate"
                   >
                     {item.full_name}
                   </Link>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 block truncate">
+                  <span className="text-xs text-slate-500 block truncate">
                     @{item.username}
                   </span>
 
-                  <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                    <GraduationCap className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                  <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+
                     <span>
                       {item.is_alumni || item.year === "Alumni"
                         ? "Alumni"
@@ -258,20 +244,20 @@ function SearchContent() {
 
                 {/* Bio */}
                 {item.bio && (
-                  <p className="mt-3 text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                  <p className="mt-3 text-xs text-slate-600 line-clamp-2 leading-relaxed">
                     {item.bio}
                   </p>
                 )}
               </div>
 
               {/* Action Buttons */}
-              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+              <div className="mt-5 pt-3 border-t border-slate-100 space-y-2">
                 {safeLink(item.linkedin_url, "linkedin.com") && (
                   <a
                     href={safeLink(item.linkedin_url, "linkedin.com")}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#0077b5]/10 py-1.5 text-xs font-semibold text-[#0077b5] dark:bg-[#0077b5]/20 dark:text-blue-300 hover:bg-[#0077b5] hover:text-white transition"
+                    className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#0077b5]/10 py-1.5 text-xs font-semibold text-[#0077b5] hover:bg-[#0077b5] hover:text-white transition"
                   >
                     <LinkedinIcon className="h-3.5 w-3.5" />
                     <span>LinkedIn</span>
@@ -281,7 +267,7 @@ function SearchContent() {
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/profile/${item.username}`}
-                    className="flex-1 rounded-xl border border-slate-200 bg-white py-1.5 text-center text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition"
+                    className="flex-1 rounded-xl border border-slate-200 bg-white py-1.5 text-center text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
                   >
                     Profile
                   </Link>
@@ -291,30 +277,20 @@ function SearchContent() {
                       <Link
                         href={`/messages?user=${item.username}`}
                         title="Send Message"
-                        className="flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition"
+                        className="flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 transition"
                       >
                         <MessageSquare className="h-4 w-4" />
                       </Link>
 
                       <button
                         onClick={() => handleFollowToggle(item.username)}
-                        className={`flex items-center justify-center gap-1 rounded-xl px-4 py-1.5 text-xs font-semibold transition ${
+                        className={`flex items-center justify-center gap-1 rounded-full px-3 py-2 text-sm font-semibold transition ${
                           item.is_following
-                            ? "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                            ? "bg-slate-100 text-slate-700 hover:bg-slate-200  "
                             : "bg-blue-600 text-white hover:bg-blue-700 shadow-2xs"
                         }`}
                       >
-                        {item.is_following ? (
-                          <>
-                            <UserCheck className="h-3.5 w-3.5" />
-                            <span className="hidden xs:inline">Following</span>
-                          </>
-                        ) : (
-                          <>
-                            <UserPlus className="h-3.5 w-3.5" />
-                            <span className="hidden xs:inline">Follow</span>
-                          </>
-                        )}
+                        {item.is_following ? "Following" : "Follow"}
                       </button>
                     </>
                   )}
@@ -331,7 +307,7 @@ function SearchContent() {
           <button
             onClick={() => fetchUsers(query, role, branch, page + 1, true)}
             disabled={loadingMore}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 transition"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
           >
             {loadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>Load More Results</span>

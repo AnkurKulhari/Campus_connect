@@ -36,16 +36,16 @@ function OpenSuccess({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-2xl dark:border-slate-800 dark:bg-slate-900 animate-in zoom-in-95 duration-200">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white shadow-lg shadow-emerald-500/25">
+      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-2xl animate-in zoom-in-95 duration-200">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-emerald-500/25">
           <CheckCircle2 className="h-8 w-8" />
         </div>
 
-        <h3 className="mt-4 text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+        <h3 className="mt-4 text-lg font-bold tracking-tight text-slate-900">
           {title}
         </h3>
 
-        <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+        <p className="mt-2 text-xs text-slate-600 leading-relaxed">
           {message}
         </p>
 

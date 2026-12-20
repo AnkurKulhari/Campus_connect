@@ -73,14 +73,14 @@ function OpenFollowList({ username, type, onClose, onFollowerRemoved }: FollowLi
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-          <h2 className="text-base font-bold capitalize text-slate-900 dark:text-slate-100">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h2 className="text-base font-bold capitalize text-slate-900">
             {type}
           </h2>
           <button
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -99,7 +99,7 @@ function OpenFollowList({ username, type, onClose, onFollowerRemoved }: FollowLi
             users.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between gap-3 rounded-xl p-2 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition"
+                className="flex items-center justify-between gap-3 rounded-xl p-2 hover:bg-slate-50 transition"
               >
                 <Link
                   href={`/profile/${item.username}`}
@@ -120,7 +120,7 @@ function OpenFollowList({ username, type, onClose, onFollowerRemoved }: FollowLi
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    <p className="truncate text-xs font-semibold text-slate-900">
                       {item.full_name}
                     </p>
                     <p className="truncate text-[11px] text-slate-400">
@@ -136,7 +136,7 @@ function OpenFollowList({ username, type, onClose, onFollowerRemoved }: FollowLi
                       onClick={() => handleToggle(item.username)}
                       className={`inline-flex items-center gap-1 rounded-xl px-3 py-1 text-xs font-semibold transition ${
                         item.is_following
-                          ? "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                          ? "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50   "
                           : "bg-blue-600 text-white hover:bg-blue-700 shadow-2xs"
                       }`}
                     >
@@ -158,7 +158,7 @@ function OpenFollowList({ username, type, onClose, onFollowerRemoved }: FollowLi
                     <button
                       type="button"
                       onClick={() => setConfirmRemoveUser(item)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 dark:hover:border-rose-800 transition cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition cursor-pointer"
                       title={`Remove @${item.username} from your followers`}
                     >
                       <UserMinus className="h-3 w-3" />
@@ -174,22 +174,22 @@ function OpenFollowList({ username, type, onClose, onFollowerRemoved }: FollowLi
         {/* Remove Follower Confirmation Dialog */}
         {confirmRemoveUser && (
           <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-            <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center animate-in fade-in zoom-in-95 duration-150">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400">
+            <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-slate-200 text-center animate-in fade-in zoom-in-95 duration-150">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600">
                 <UserMinus className="h-6 w-6" />
               </div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              <h3 className="text-base font-bold text-slate-900">
                 Remove follower?
               </h3>
-              <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                CampusConnect won&apos;t notify <span className="font-semibold text-slate-700 dark:text-slate-200">@{confirmRemoveUser.username}</span> that they were removed from your followers.
+              <p className="mt-1.5 text-xs text-slate-500 leading-relaxed">
+                Unitter won&apos;t notify <span className="font-semibold text-slate-700">@{confirmRemoveUser.username}</span> that they were removed from your followers.
               </p>
               <div className="mt-5 flex gap-2.5">
                 <button
                   type="button"
                   onClick={() => setConfirmRemoveUser(null)}
                   disabled={removingUser === confirmRemoveUser.username}
-                  className="flex-1 rounded-xl border border-slate-200 bg-slate-50 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition"
+                  className="flex-1 rounded-xl border border-slate-200 bg-slate-50 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
                 >
                   Cancel
                 </button>

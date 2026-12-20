@@ -1,7 +1,7 @@
 #!/bin/sh
 
 echo "================================================="
-echo "  CampusConnect Backend Starting up on Railway   "
+echo "  Unitter Backend Starting up on Railway   "
 echo "  Port: ${PORT:-8000}                            "
 echo "================================================="
 

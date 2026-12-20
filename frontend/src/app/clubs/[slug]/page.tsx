@@ -15,7 +15,6 @@ import { CreatePostBox } from "@/components/CreatePostBox";
 import { checkImageSafety } from "@/lib/nsfw";
 import {
   Landmark,
-  ShieldCheck,
   ArrowLeft,
   Globe,
   Plus,
@@ -359,7 +358,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
       try {
         await navigator.share({
           title: club?.name,
-          text: `Check out ${club?.name} on CampusConnect!`,
+          text: `Check out ${club?.name} on Unitter!`,
           url,
         });
         return;
@@ -456,8 +455,8 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
   if (loading) {
     return (
       <>
-        <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-[#0B0F19]">
-          <Loader2 className="h-8 w-8 animate-spin text-violet-500" />
+        <div className="flex min-h-screen items-center justify-center bg-slate-50">
+          <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
         </div>
       </>
     );
@@ -466,21 +465,21 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
   if (error || !club) {
     return (
       <>
-        <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F19] py-12 px-4">
+        <div className="min-h-screen bg-slate-50 py-12 px-4">
           <div className="mx-auto max-w-lg text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 mb-4">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 mb-4">
               <AlertCircle className="h-6 w-6" />
             </div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            <h2 className="text-lg font-bold text-slate-900">
               Society Not Found
             </h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               {error || "The society you are looking for does not exist or may have been unlisted."}
             </p>
             <div className="mt-6">
               <Link
                 href="/clubs"
-                className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-xs font-semibold text-white shadow-xs"
+                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>Return to Societies Directory</span>
@@ -494,7 +493,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
 
   return (
     <>
-      <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F19] transition-colors pb-16">
+      <div className="min-h-screen bg-slate-50 transition-colors pb-16">
         {/* Banner Area */}
         <div className="relative aspect-[16/7] sm:aspect-[21/9] min-h-[180px] sm:min-h-[240px] max-h-[340px] w-full bg-slate-950 overflow-hidden flex items-center justify-center">
           {club.banner_url ? (
@@ -513,9 +512,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
               />
             </>
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-r from-violet-900 via-indigo-950 to-slate-900">
-              <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]" />
-            </div>
+            <div className="absolute inset-0 bg-blue-600" />
           )}
           <div className="absolute top-4 left-4 z-10">
             <Link
@@ -530,11 +527,11 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
 
         {/* Profile Card Header */}
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="relative -mt-8 sm:-mt-16 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#131B2E] p-6 shadow-sm">
+          <div className="relative -mt-8 sm:-mt-16 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
               {/* Logo + Details */}
               <div className="flex items-start sm:items-end gap-4">
-                <div className="relative flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-2xl bg-violet-600 text-white font-extrabold text-2xl sm:text-3xl ring-4 ring-white dark:ring-[#131B2E] shadow-md overflow-hidden">
+                <div className="relative flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white font-extrabold text-2xl sm:text-3xl ring-4 ring-white shadow-md overflow-hidden">
                   {club.logo_url ? (
                     <Image
                       src={club.logo_url}
@@ -550,18 +547,18 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
 
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="rounded-md bg-violet-100 dark:bg-violet-950/70 px-2 py-0.5 text-[11px] font-bold text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800">
+                    <span className="rounded-md bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-700 border border-blue-200">
                       {club.category}
                     </span>
                     {club.is_verified && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                        <ShieldCheck className="h-3.5 w-3.5" />
-                        <span>IPEC Verified</span>
+                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 border border-emerald-200">
+
+                        <span>Verified</span>
                       </span>
                     )}
                   </div>
 
-                  <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                  <h1 className="text-xl sm:text-2xl font-black text-slate-900">
                     {club.name}
                   </h1>
                   <p className="text-xs font-mono text-slate-400">
@@ -575,9 +572,9 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                 {isLead && (
                   <button
                     onClick={handleOpenEditModal}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131B2E] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 px-3.5 py-2 text-xs font-bold transition shadow-2xs cursor-pointer min-h-[40px]"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 px-3.5 py-2 text-xs font-bold transition shadow-2xs cursor-pointer min-h-[40px]"
                   >
-                    <Edit3 className="h-4 w-4 text-violet-500" />
+                    <Edit3 className="h-4 w-4 text-blue-500" />
                     <span>Edit Details</span>
                   </button>
                 )}
@@ -589,7 +586,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       href={safeLink(club.instagram_url, "instagram.com")}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 hover:text-pink-600 dark:text-slate-300 dark:hover:text-pink-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:text-pink-600 hover:bg-slate-50 transition"
                       title="Instagram"
                     >
                       <InstagramIcon className="h-4 w-4" />
@@ -600,7 +597,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       href={safeLink(club.linkedin_url, "linkedin.com")}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:text-blue-600 hover:bg-slate-50 transition"
                       title="LinkedIn"
                     >
                       <LinkedinIcon className="h-4 w-4" />
@@ -611,7 +608,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       href={safeLink(club.youtube_url, "youtube.com")}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 hover:text-red-600 dark:text-slate-300 dark:hover:text-red-500 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:text-red-600 hover:bg-slate-50 transition"
                       title="YouTube Channel"
                     >
                       <YoutubeIcon className="h-4 w-4" />
@@ -622,7 +619,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       href={safeLink(club.website_url)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 hover:text-violet-600 dark:text-slate-300 dark:hover:text-violet-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:text-blue-600 hover:bg-slate-50 transition"
                       title="Official Website / Portal"
                     >
                       <Globe className="h-4 w-4" />
@@ -634,21 +631,21 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                     <button
                       type="button"
                       onClick={() => setShowMoreMenu(!showMoreMenu)}
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition cursor-pointer"
                       title="More options"
                     >
                       <MoreVertical className="h-4 w-4" />
                     </button>
 
                     {showMoreMenu && (
-                      <div className="absolute right-0 top-full mt-1.5 z-40 w-56 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B2E] p-1.5 shadow-xl animate-in fade-in duration-100">
+                      <div className="absolute right-0 top-full mt-1.5 z-40 w-56 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl animate-in fade-in duration-100">
                         {/* Share button - visible to everyone */}
                         <button
                           type="button"
                           onClick={handleShareClub}
-                          className="w-full flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                          className="w-full flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                         >
-                          <Share2 className="h-3.5 w-3.5 shrink-0 text-violet-500" />
+                          <Share2 className="h-3.5 w-3.5 shrink-0 text-blue-500" />
                           <span>{copiedShareLink ? "Link Copied!" : "Share Society Page"}</span>
                         </button>
 
@@ -662,7 +659,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                               setTransferSuccess(null);
                               setShowTransferModal(true);
                             }}
-                            className="w-full flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition cursor-pointer"
+                            className="w-full flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-amber-600 hover:bg-amber-50 transition cursor-pointer"
                           >
                             <Crown className="h-3.5 w-3.5 shrink-0 text-amber-500" />
                             <span>Handover Presidency</span>
@@ -679,7 +676,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                               setReportSuccess(null);
                               setShowReportModal(true);
                             }}
-                            className="w-full flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                            className="w-full flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                           >
                             <Flag className="h-3.5 w-3.5 shrink-0 text-rose-500" />
                             <span>Report Rogue Society</span>
@@ -694,19 +691,19 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
 
             {/* Tagline */}
             {club.tagline && (
-              <p className="mt-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="mt-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
                 {club.tagline}
               </p>
             )}
 
             {/* Navigation Tabs */}
-            <div className="mt-6 flex border-b border-slate-200/80 dark:border-slate-800 gap-6">
+            <div className="mt-6 flex border-b border-slate-200/80 gap-6">
               <button
                 onClick={() => setActiveTab("about")}
                 className={`pb-2.5 text-xs font-bold transition cursor-pointer border-b-2 ${
                   activeTab === "about"
-                    ? "border-violet-600 text-violet-600 dark:text-violet-400"
-                    : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                    ? "border-blue-600 text-blue-600 "
+                    : "border-transparent text-slate-500 hover:text-slate-800  "
                 }`}
               >
                 About & Overview
@@ -715,8 +712,8 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                 onClick={() => setActiveTab("posts")}
                 className={`pb-2.5 text-xs font-bold transition cursor-pointer border-b-2 ${
                   activeTab === "posts"
-                    ? "border-violet-600 text-violet-600 dark:text-violet-400"
-                    : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                    ? "border-blue-600 text-blue-600 "
+                    : "border-transparent text-slate-500 hover:text-slate-800  "
                 }`}
               >
                 Society Posts ({clubPosts.length})
@@ -725,8 +722,8 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                 onClick={() => setActiveTab("team")}
                 className={`pb-2.5 text-xs font-bold transition cursor-pointer border-b-2 ${
                   activeTab === "team"
-                    ? "border-violet-600 text-violet-600 dark:text-violet-400"
-                    : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                    ? "border-blue-600 text-blue-600 "
+                    : "border-transparent text-slate-500 hover:text-slate-800  "
                 }`}
               >
                 Society Team ({club.members_count})
@@ -737,18 +734,18 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
           {/* Tab 1: About */}
           {activeTab === "about" && (
             <div className="mt-6 space-y-6">
-              <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#131B2E] p-6 shadow-xs space-y-6">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-6">
                 {/* Description */}
                 <div>
                   <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2.5">
                     About this Society
                   </h3>
-                  <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
+                  <div className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
                     {club.description || "No detailed description provided by the coordinators yet."}
                   </div>
                 </div>
 
-                <hr className="border-slate-100 dark:border-slate-800" />
+                <hr className="border-slate-100" />
 
                 {/* Key Society Details Grid: Faculty Coordinator, President, Heritage */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 pt-1">
@@ -758,7 +755,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       Faculty Coordinator
                     </h4>
                     {club.faculty_coordinator_name ? (
-                      <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                      <p className="text-xs sm:text-sm font-bold text-slate-900">
                         {club.faculty_coordinator_name}
                       </p>
                     ) : (
@@ -775,7 +772,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       href={`/profile/${club.owner_username}`}
                       className="flex items-center gap-2.5 group"
                     >
-                      <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-600 text-white font-bold text-xs overflow-hidden">
+                      <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white font-bold text-xs overflow-hidden">
                         {club.owner_profile_picture ? (
                           <Image
                             src={club.owner_profile_picture}
@@ -789,7 +786,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white group-hover:text-violet-600 transition truncate">
+                        <p className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-blue-600 transition truncate">
                           {club.owner_name}
                         </p>
                         <p className="text-[10px] text-slate-400 font-mono">
@@ -803,7 +800,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                   {(club.founded_in || club.founded_by) && (
                     <div>
                       <div className="flex items-center gap-1.5 mb-2">
-                        <Calendar className="h-3.5 w-3.5 text-violet-500" />
+                        <Calendar className="h-3.5 w-3.5 text-blue-500" />
                         <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
                           Society Heritage
                         </h4>
@@ -812,13 +809,13 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                         {club.founded_in && (
                           <div>
                             <span className="text-[10px] text-slate-400 font-medium">Founded In: </span>
-                            <span className="font-bold text-slate-900 dark:text-white">{club.founded_in}</span>
+                            <span className="font-bold text-slate-900">{club.founded_in}</span>
                           </div>
                         )}
                         {club.founded_by && (
                           <div>
                             <span className="text-[10px] text-slate-400 font-medium">Founded By: </span>
-                            <span className="font-bold text-slate-900 dark:text-white">{club.founded_by}</span>
+                            <span className="font-bold text-slate-900">{club.founded_by}</span>
                           </div>
                         )}
                       </div>
@@ -829,14 +826,14 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
 
               {/* Key Achievements & Honors */}
               {club.achievements && (
-                <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#131B2E] p-6 shadow-xs">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
                   <div className="flex items-center gap-2 mb-3">
                     <Trophy className="h-4 w-4 text-amber-500" />
                     <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
                       Key Achievements & Honors
                     </h3>
                   </div>
-                  <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
+                  <div className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
                     {club.achievements}
                   </div>
                 </div>
@@ -850,7 +847,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
               {/* If President or VP: show CreatePostBox locked to this society */}
               {isPresidentOrVP && (
                 <div className="space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-violet-600 dark:text-violet-400">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-blue-600">
                     <Landmark className="h-3.5 w-3.5" />
                     <span>Publish Announcement or Post as {club.name}</span>
                   </div>
@@ -872,12 +869,12 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
               {/* Feed of Society Posts */}
               {postsLoading ? (
                 <div className="flex justify-center py-12 text-slate-400">
-                  <Loader2 className="h-7 w-7 animate-spin text-violet-600" />
+                  <Loader2 className="h-7 w-7 animate-spin text-blue-600" />
                 </div>
               ) : clubPosts.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-[#131B2E] p-12 text-center shadow-xs">
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center shadow-xs">
                   <FileText className="mx-auto h-9 w-9 text-slate-400 mb-2" />
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h4 className="text-sm font-bold text-slate-900">
                     No posts published yet
                   </h4>
                   <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
@@ -902,13 +899,13 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
 
           {/* Tab 3: Society Team */}
           {activeTab === "team" && (
-            <div className="mt-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#131B2E] p-6 shadow-xs">
+            <div className="mt-6 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
               <div className="flex items-center justify-between mb-5">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-sm font-bold text-slate-900">
                     Official Student Leadership & Team Roster
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-slate-500">
                     Verified student coordinators and members managing {club.name}.
                   </p>
                 </div>
@@ -916,7 +913,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                 {club.is_owner && (
                   <button
                     onClick={() => setShowAddMemberModal(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white px-3 py-1.5 text-xs font-bold transition shadow-xs cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 text-xs font-bold transition shadow-xs cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add Team Member</span>
@@ -928,13 +925,13 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                 {club.members.map((member) => (
                   <div
                     key={member.id}
-                    className="flex items-center justify-between rounded-xl border border-slate-100 dark:border-slate-800 p-3.5 bg-slate-50/60 dark:bg-slate-900/40"
+                    className="flex items-center justify-between rounded-xl border border-slate-100 p-3.5 bg-slate-50/60"
                   >
                     <Link
                       href={`/profile/${member.username}`}
                       className="flex items-center gap-3 min-w-0 flex-1 group"
                     >
-                      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-600 text-white font-bold text-xs overflow-hidden">
+                      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white font-bold text-xs overflow-hidden">
                         {member.profile_picture ? (
                           <Image
                             src={member.profile_picture}
@@ -950,14 +947,12 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
 
                       <div className="min-w-0">
                         <div className="flex items-center gap-1">
-                          <p className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-violet-600 transition truncate">
+                          <p className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition truncate">
                             {member.full_name}
                           </p>
-                          {member.is_id_verified && (
-                            <ShieldCheck className="h-3 w-3 text-emerald-500 shrink-0" />
-                          )}
+                          {member.is_id_verified && (<span className="verified" aria-label="Verified" title="Verified">✓</span>)}
                         </div>
-                        <p className="text-[11px] font-semibold text-violet-600 dark:text-violet-400 truncate">
+                        <p className="text-[11px] font-semibold text-blue-600 truncate">
                           {member.title || member.role}
                         </p>
                         <p className="text-[10px] text-slate-400 truncate">
@@ -971,7 +966,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       <button
                         onClick={() => handleOpenRemoveMemberModal(member)}
                         title="Remove member from society team"
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -986,24 +981,24 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
         {/* Modal: Edit Society Details */}
         {showEditModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs overflow-y-auto">
-            <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B2E] p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150 my-8">
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150 my-8">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2">
-                  <Edit3 className="h-4 w-4 text-violet-500" />
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <Edit3 className="h-4 w-4 text-blue-500" />
+                  <h3 className="text-sm font-bold text-slate-900">
                     Edit Society Details
                   </h3>
                 </div>
                 <button
                   onClick={() => setShowEditModal(false)}
-                  className="rounded-lg p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="rounded-lg p-1 text-slate-400 hover:text-slate-600"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {editError && (
-                <div className="mt-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-2.5 text-xs text-rose-700 dark:text-rose-300">
+                <div className="mt-3 rounded-xl bg-rose-50 border border-rose-200 p-2.5 text-xs text-rose-700">
                   {editError}
                 </div>
               )}
@@ -1011,7 +1006,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
               <form onSubmit={handleSaveEdit} className="mt-4 space-y-4">
                 {/* Name */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Official Society Name
                   </label>
                   <input
@@ -1019,13 +1014,13 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                     required
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-violet-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
                 {/* Handle / Slug */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Society Handle / Slug
                   </label>
                   <input
@@ -1034,7 +1029,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                     value={editSlug}
                     onChange={(e) => setEditSlug(e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, ""))}
                     placeholder="csi.ipec or csi_ipec"
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:border-violet-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-mono text-slate-900 focus:border-blue-500 focus:outline-none"
                   />
                   <p className="mt-1 text-[10px] text-slate-400">
                     Supports dots (.) and underscores (_). Changing handle updates your society URL.
@@ -1043,13 +1038,13 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
 
                 {/* Category */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Category
                   </label>
                   <select
                     value={editCategory}
                     onChange={(e) => setEditCategory(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-violet-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -1061,7 +1056,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
 
                 {/* Tagline */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Tagline / Motto
                   </label>
                   <input
@@ -1070,13 +1065,13 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                     value={editTagline}
                     onChange={(e) => setEditTagline(e.target.value)}
                     placeholder="Short one-line motto"
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-violet-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
                 {/* Description */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     About / Description
                   </label>
                   <textarea
@@ -1085,14 +1080,14 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                     value={editDescription}
                     onChange={(e) => setEditDescription(e.target.value)}
                     placeholder="Describe your society..."
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-3 text-xs text-slate-900 dark:text-white focus:border-violet-500 focus:outline-none resize-y"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-900 focus:border-blue-500 focus:outline-none resize-y"
                   />
                 </div>
 
                 {/* Heritage: Founded In & Founded By */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Founded Year (Established In)
                     </label>
                     <input
@@ -1101,11 +1096,11 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       value={editFoundedIn}
                       onChange={(e) => setEditFoundedIn(e.target.value)}
                       placeholder="e.g. 2018 or Fall 2019"
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-violet-500 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Founded By (Founding Members / Seniors)
                     </label>
                     <input
@@ -1114,14 +1109,14 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       value={editFoundedBy}
                       onChange={(e) => setEditFoundedBy(e.target.value)}
                       placeholder="e.g. Ankur Kulhari & Batch of 2022"
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-violet-500 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
                     />
                   </div>
                 </div>
 
                 {/* Achievements & Honors */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Key Achievements & Milestones (Optional)
                   </label>
                   <textarea
@@ -1130,14 +1125,14 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                     value={editAchievements}
                     onChange={(e) => setEditAchievements(e.target.value)}
                     placeholder="List major hackathon wins, campus festival records, national competitions, or key milestones..."
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-3 text-xs text-slate-900 dark:text-white focus:border-violet-500 focus:outline-none resize-y"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-900 focus:border-blue-500 focus:outline-none resize-y"
                   />
                 </div>
 
                 {/* Photo & Banner Uploads */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Logo Photo
                     </label>
                     <input
@@ -1148,7 +1143,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       className="hidden"
                     />
                     <div className="flex items-center gap-3">
-                      <div className="relative h-12 w-12 shrink-0 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                      <div className="relative h-12 w-12 shrink-0 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
                         {editLogoUrl ? (
                           <Image fill unoptimized
                             src={editLogoUrl}
@@ -1166,7 +1161,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                           type="button"
                           disabled={editLogoUploading}
                           onClick={() => editLogoInputRef.current?.click()}
-                          className="inline-flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 transition"
+                          className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200 transition"
                         >
                           {editLogoUploading ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -1189,7 +1184,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Cover Banner
                     </label>
                     <input
@@ -1200,7 +1195,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       className="hidden"
                     />
                     <div className="flex items-center gap-3">
-                      <div className="relative h-12 w-18 shrink-0 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                      <div className="relative h-12 w-18 shrink-0 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
                         {editBannerUrl ? (
                           <Image fill unoptimized
                             src={editBannerUrl}
@@ -1218,7 +1213,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                           type="button"
                           disabled={editBannerUploading}
                           onClick={() => editBannerInputRef.current?.click()}
-                          className="inline-flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 transition"
+                          className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200 transition"
                         >
                           {editBannerUploading ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -1244,7 +1239,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                 {/* Social Links */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       Instagram URL
                     </label>
                     <input
@@ -1252,11 +1247,11 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       value={editInstagramUrl}
                       onChange={(e) => setEditInstagramUrl(e.target.value)}
                       placeholder="https://instagram.com/..."
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       LinkedIn URL
                     </label>
                     <input
@@ -1264,11 +1259,11 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       value={editLinkedinUrl}
                       onChange={(e) => setEditLinkedinUrl(e.target.value)}
                       placeholder="https://linkedin.com/..."
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       YouTube Channel URL
                     </label>
                     <input
@@ -1276,11 +1271,11 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       value={editYoutubeUrl}
                       onChange={(e) => setEditYoutubeUrl(e.target.value)}
                       placeholder="https://youtube.com/@..."
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       Website URL
                     </label>
                     <input
@@ -1288,14 +1283,14 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       value={editWebsiteUrl}
                       onChange={(e) => setEditWebsiteUrl(e.target.value)}
                       placeholder="https://..."
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none"
                     />
                   </div>
                 </div>
 
                 {/* Faculty Coordinator */}
                 <div className="pt-2">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Faculty Coordinator Name
                   </label>
                   <input
@@ -1303,23 +1298,23 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                     value={editFacultyName}
                     onChange={(e) => setEditFacultyName(e.target.value)}
                     placeholder="Prof. / Dr. ..."
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-violet-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
                 {/* Footer Buttons */}
-                <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
                   <button
                     type="button"
                     onClick={() => setShowEditModal(false)}
-                    className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition cursor-pointer"
+                    className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={savingEdit || editLogoUploading || editBannerUploading}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white px-5 py-2 text-xs font-bold transition shadow-xs disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 text-xs font-bold transition shadow-xs disabled:opacity-50 cursor-pointer"
                   >
                     {savingEdit ? (
                       <>
@@ -1339,33 +1334,33 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
         {/* Modal: Add Team Member */}
         {showAddMemberModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B2E] p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-sm font-bold text-slate-900">
                     Add Team Member
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-slate-500 mt-0.5">
                     Add verified students from any year (1st, 2nd, 3rd, or 4th) to your society roster.
                   </p>
                 </div>
                 <button
                   onClick={() => setShowAddMemberModal(false)}
-                  className="rounded-lg p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="rounded-lg p-1 text-slate-400 hover:text-slate-600"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {modalError && (
-                <div className="mt-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-2.5 text-xs text-rose-700 dark:text-rose-300">
+                <div className="mt-3 rounded-xl bg-rose-50 border border-rose-200 p-2.5 text-xs text-rose-700">
                   {modalError}
                 </div>
               )}
 
               <form onSubmit={handleAddMember} className="mt-4 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Student Username or Roll Number
                   </label>
                   <input
@@ -1374,21 +1369,21 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                     value={memberUsername}
                     onChange={(e) => setMemberUsername(e.target.value)}
                     placeholder="e.g. ankur or 2200300100054"
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none"
                   />
                   <p className="mt-1 text-[10px] text-slate-400">
-                    Must be an active, ID-verified IPEC student.
+                    Must be a verified student.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Team Role
                   </label>
                   <select
                     value={memberRole}
                     onChange={(e) => setMemberRole(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-violet-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
                   >
                     <option value="VICE_PRESIDENT">Vice President / Co-Lead</option>
                     <option value="LEAD">Lead Coordinator</option>
@@ -1398,7 +1393,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Custom Designation / Title (Optional)
                   </label>
                   <input
@@ -1406,7 +1401,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                     value={memberTitle}
                     onChange={(e) => setMemberTitle(e.target.value)}
                     placeholder="e.g. Technical Head, Design Lead, Volunteer"
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -1414,14 +1409,14 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                   <button
                     type="button"
                     onClick={() => setShowAddMemberModal(false)}
-                    className="rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition"
+                    className="rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={addingMember}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 text-xs font-bold transition shadow-xs disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 text-xs font-bold transition shadow-xs disabled:opacity-50 cursor-pointer"
                   >
                     {addingMember ? (
                       <>
@@ -1441,52 +1436,52 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
         {/* Modal: Report Rogue Club / Society */}
         {showReportModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-md rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-[#131B2E] p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div className="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-100 text-rose-600">
                     <ShieldAlert className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-sm font-bold text-slate-900">
                       Report Rogue Society
                     </h3>
                   </div>
                 </div>
                 <button
                   onClick={() => setShowReportModal(false)}
-                  className="rounded-lg p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="rounded-lg p-1 text-slate-400 hover:text-slate-600"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="mt-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-2.5 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
-                CampusConnect strictly enforces that only official student presidents with faculty clearance can register clubs. Rogue or fake registrations will be unlisted immediately.
+              <div className="mt-3 rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-800 leading-relaxed">
+                Unitter strictly enforces that only official student presidents with faculty clearance can register clubs. Rogue or fake registrations will be unlisted immediately.
               </div>
 
               {reportSuccess && (
-                <div className="mt-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-2.5 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+                <div className="mt-3 rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-xs text-emerald-700 flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
                   <span>{reportSuccess}</span>
                 </div>
               )}
 
               {reportError && (
-                <div className="mt-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-2.5 text-xs text-rose-700 dark:text-rose-300">
+                <div className="mt-3 rounded-xl bg-rose-50 border border-rose-200 p-2.5 text-xs text-rose-700">
                   {reportError}
                 </div>
               )}
 
               <form onSubmit={handleReportClub} className="mt-4 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Reason for Report
                   </label>
                   <select
                     value={reportReason}
                     onChange={(e) => setReportReason(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-rose-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-rose-500 focus:outline-none"
                   >
                     <option value="Rogue / Unauthorized Registration (Student is not president or coordinator)">
                       Rogue / Unauthorized Registration (Student is not president)
@@ -1505,7 +1500,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Details & Context (Optional)
                   </label>
                   <textarea
@@ -1514,7 +1509,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                     value={reportDetails}
                     onChange={(e) => setReportDetails(e.target.value)}
                     placeholder="Provide evidence or context for campus moderation..."
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-rose-500 focus:outline-none resize-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-rose-500 focus:outline-none resize-none"
                   />
                 </div>
 
@@ -1522,7 +1517,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                   <button
                     type="button"
                     onClick={() => setShowReportModal(false)}
-                    className="rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition"
+                    className="rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition"
                   >
                     Cancel
                   </button>
@@ -1549,36 +1544,36 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
         {/* Modal: Custom Warning to Remove Team Member */}
         {memberToRemove && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-md rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-[#131B2E] p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div className="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
                     <Trash2 className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-sm font-bold text-slate-900">
                       Remove Team Member
                     </h3>
                   </div>
                 </div>
                 <button
                   onClick={() => setMemberToRemove(null)}
-                  className="rounded-lg p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  className="rounded-lg p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="mt-4 space-y-3">
-                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-700 leading-relaxed">
                   Are you sure you want to remove{" "}
-                  <span className="font-bold text-slate-900 dark:text-white">
+                  <span className="font-bold text-slate-900">
                     {memberToRemove.name}
                   </span>{" "}
-                  from <span className="font-bold text-slate-900 dark:text-white">{club.name}</span>?
+                  from <span className="font-bold text-slate-900">{club.name}</span>?
                 </p>
 
-                <div className="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-3 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+                <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-800 leading-relaxed">
                   <span className="font-bold">Notice:</span> This action will immediately revoke their title{" "}
                   <span className="font-bold underline">
                     ({memberToRemove.title || memberToRemove.role.replace("_", " ")})
@@ -1587,11 +1582,11 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100 dark:border-slate-800 mt-4">
+              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100 mt-4">
                 <button
                   type="button"
                   onClick={() => setMemberToRemove(null)}
-                  className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition cursor-pointer"
+                  className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1618,33 +1613,33 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
         {/* Modal: Handover Presidency / Leadership Succession */}
         {showTransferModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-md rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-white dark:bg-[#131B2E] p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
                     <Crown className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-sm font-bold text-slate-900">
                       Handover Presidency
                     </h3>
                   </div>
                 </div>
                 <button
                   onClick={() => setShowTransferModal(false)}
-                  className="rounded-lg p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  className="rounded-lg p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="mt-4 space-y-3">
-                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-700 leading-relaxed">
                   Stepping down or graduating? You can transfer full ownership and presidential authority of{" "}
-                  <span className="font-bold text-slate-900 dark:text-white">{club.name}</span> to another verified student coordinator.
+                  <span className="font-bold text-slate-900">{club.name}</span> to another verified student coordinator.
                 </p>
 
-                <div className="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-3 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed space-y-1">
+                <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-800 leading-relaxed space-y-1">
                   <p className="font-bold">Important Succession Protocol:</p>
                   <p>• The student must be an active, ID-verified student.</p>
                   <p>• Your role will transition to <span className="font-bold underline">Former President / Advisor</span>.</p>
@@ -1653,21 +1648,21 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
               </div>
 
               {transferSuccess && (
-                <div className="mt-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-2.5 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+                <div className="mt-3 rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-xs text-emerald-700 flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
                   <span>{transferSuccess}</span>
                 </div>
               )}
 
               {transferError && (
-                <div className="mt-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-2.5 text-xs text-rose-700 dark:text-rose-300">
+                <div className="mt-3 rounded-xl bg-rose-50 border border-rose-200 p-2.5 text-xs text-rose-700">
                   {transferError}
                 </div>
               )}
 
               <form onSubmit={handleTransferPresidency} className="mt-4 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Successor Student Username or Roll Number
                   </label>
                   <input
@@ -1676,7 +1671,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                     value={transferUsername}
                     onChange={(e) => setTransferUsername(e.target.value)}
                     placeholder="e.g. ankur or 2200300100054"
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:outline-none"
                   />
                 </div>
 
@@ -1696,8 +1691,8 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                             onClick={() => setTransferUsername(m.username)}
                             className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
                               transferUsername.toLowerCase() === m.username.toLowerCase()
-                                ? "border-amber-500 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
-                                : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 text-slate-700 dark:text-slate-300 hover:bg-slate-100"
+                                ? "border-amber-500 bg-amber-50  text-amber-700 "
+                                : "border-slate-200  bg-slate-50  text-slate-700  hover:bg-slate-100"
                             }`}
                           >
                             <span>{m.full_name}</span>
@@ -1708,11 +1703,11 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                   </div>
                 )}
 
-                <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
                   <button
                     type="button"
                     onClick={() => setShowTransferModal(false)}
-                    className="rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition cursor-pointer"
+                    className="rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
                   >
                     Cancel
                   </button>

@@ -24,14 +24,14 @@ def send_via_brevo(to_email: str, otp: str) -> bool:
 
     sender_email = settings.SMTP_USERNAME.strip() or "onboarding@campusconnect.app"
     payload = json.dumps({
-        "sender": {"name": "CampusConnect", "email": sender_email},
+        "sender": {"name": "Unitter", "email": sender_email},
         "to": [{"email": to_email}],
-        "subject": "CampusConnect Email Verification",
+        "subject": "Unitter Email Verification",
         "htmlContent": f"""
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 32px 24px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 16px;">
             <div style="text-align: center; margin-bottom: 24px;">
-                <h1 style="color: #4F46E5; margin: 0; font-size: 24px; font-weight: 700;">CampusConnect</h1>
-                <p style="color: #71717a; font-size: 13px; margin-top: 4px;">Inderprastha Engineering College</p>
+                <h1 style="color: #1c233e; margin: 0; font-size: 24px; font-weight: 700;">Unitter</h1>
+
             </div>
             <div style="padding: 24px; background: #f8fafc; border-radius: 12px; text-align: center;">
                 <p style="color: #334155; font-size: 14px; margin: 0 0 12px 0;">Your email verification code is:</p>
@@ -53,7 +53,7 @@ def send_via_brevo(to_email: str, otp: str) -> bool:
         headers={
             "api-key": api_key,
             "Content-Type": "application/json",
-            "User-Agent": "CampusConnect/1.0"
+            "User-Agent": "Unitter/1.0"
         },
         method="POST"
     )
@@ -77,12 +77,12 @@ def send_via_resend(to_email: str, otp: str) -> bool:
         return False
 
     payload = json.dumps({
-        "from": f"CampusConnect <{settings.RESEND_FROM_EMAIL}>",
+        "from": f"Unitter <{settings.RESEND_FROM_EMAIL}>",
         "to": [to_email],
-        "subject": "CampusConnect Email Verification",
+        "subject": "Unitter Email Verification",
         "html": f"""
         <div style="font-family: sans-serif; padding: 24px; max-width: 500px; margin: auto;">
-            <h2 style="color: #4F46E5;">CampusConnect Verification</h2>
+            <h2 style="color: #1c233e;">Unitter Verification</h2>
             <p>Your verification code is: <strong>{otp}</strong></p>
             <p>Expires in 10 minutes.</p>
         </div>
@@ -95,7 +95,7 @@ def send_via_resend(to_email: str, otp: str) -> bool:
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
-            "User-Agent": "CampusConnect/1.0"
+            "User-Agent": "Unitter/1.0"
         },
         method="POST"
     )

@@ -10,7 +10,6 @@ import { checkImageSafety } from "@/lib/nsfw";
 import { ImageCropModal } from "@/components/ImageCropModal";
 import {
   Landmark,
-  ShieldAlert,
   ArrowLeft,
   Loader2,
   AlertCircle,
@@ -266,55 +265,27 @@ export default function RegisterClubPage() {
 
   return (
     <>
-      <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F19] py-8 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl">
           {/* Top navigation link */}
           <Link
             href="/clubs"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 mb-6 transition"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-800 mb-6 transition"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Back to Societies Directory</span>
+            <span>Back to clubs</span>
           </Link>
 
-          {/* Card Container */}
-          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#131B2E] p-6 sm:p-8 shadow-sm">
-            {/* Header */}
-            <div className="flex items-center gap-3 border-b border-slate-100 dark:border-slate-800 pb-5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-600 text-white shadow-xs">
-                <Landmark className="h-6 w-6" />
-              </div>
-              <div>
-                <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">
-                  Register a College Club or Society
-                </h1>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Establish an official student chapter or cultural society at Inderprastha Engineering College.
-                </p>
-              </div>
-            </div>
-
-            {/* MANDATORY ANTI-ROGUE WARNING BANNER */}
-            <div className="mt-6 rounded-2xl border-2 border-amber-500/80 bg-amber-50/80 dark:bg-amber-950/30 p-5 text-amber-900 dark:text-amber-200 shadow-xs">
-              <div className="flex items-start gap-3.5">
-                <ShieldAlert className="h-6 w-6 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                <div className="space-y-1.5 text-xs">
-                  <p className="font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                    Mandatory Campus Notice — Anti-Rogue Society Policy
-                  </p>
-                  <p className="leading-relaxed">
-                    <strong>Only official Presidents or authorized Faculty-Appointed Lead Coordinators</strong> are permitted to register a college society or club.
-                  </p>
-                  <p className="leading-relaxed text-amber-800/90 dark:text-amber-200/90">
-                    Any rogue, fraudulent, prank, or duplicate society page reported by students or faculty will be <strong>permanently removed</strong>. The student account responsible will be flagged and reported for disciplinary review under IPEC student conduct guidelines.
-                  </p>
-                </div>
-              </div>
-            </div>
+          <div className="panel">
+            <h1 className="page-title">Register a club</h1>
+            <p className="mt-3 text-sm text-slate-600">
+              Only club presidents and faculty-appointed lead coordinators can register a club.
+              We remove fake or duplicate pages and report them for disciplinary review.
+            </p>
 
             {/* Ineligibility notice if 1st/2nd year or unverified */}
             {!isEligible && (
-              <div className="mt-6 rounded-2xl border border-rose-200 dark:border-rose-800/80 bg-rose-50 dark:bg-rose-950/40 p-5 text-xs text-rose-800 dark:text-rose-200">
+              <div className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-xs text-rose-800">
                 <div className="flex items-start gap-3">
                   <AlertCircle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
                   <div className="space-y-1">
@@ -322,7 +293,7 @@ export default function RegisterClubPage() {
                     <p className="leading-relaxed">
                       Only <strong>verified 3rd Year and 4th Year student coordinators</strong> can establish an official club or society.
                     </p>
-                    <ul className="list-disc pl-5 space-y-0.5 mt-2 text-[11px] text-rose-700 dark:text-rose-300">
+                    <ul className="list-disc pl-5 space-y-0.5 mt-2 text-[11px] text-rose-700">
                       <li>ID Card Verification: {isVerified ? "✓ Verified" : "✗ Pending Verification"}</li>
                       <li>Academic Standing: {user?.year || "Unspecified"} (Requires 3rd or 4th Year)</li>
                     </ul>
@@ -336,7 +307,7 @@ export default function RegisterClubPage() {
 
             {/* General & Upload Error Messages */}
             {(error || uploadError) && (
-              <div className="mt-6 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-3.5 flex items-center gap-2.5 text-xs text-rose-700 dark:text-rose-300">
+              <div className="mt-6 rounded-xl bg-rose-50 border border-rose-200 p-3.5 flex items-center gap-2.5 text-xs text-rose-700">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>{error || uploadError}</span>
               </div>
@@ -346,7 +317,7 @@ export default function RegisterClubPage() {
             <form onSubmit={handleSubmit} className="mt-6 space-y-5">
               {/* Field 1: Official Club Name */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Official Club / Society Name <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -355,8 +326,8 @@ export default function RegisterClubPage() {
                   disabled={!isEligible || submitting}
                   value={name}
                   onChange={handleNameChange}
-                  placeholder="e.g. Computer Society of India - IPEC, Samavesh, GDG On Campus"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 disabled:opacity-50"
+                  placeholder="e.g. Photography Society"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
                 />
                 <p className="mt-1 text-[11px] text-slate-400">
                   The full official name as recognized by Inderprastha Engineering College.
@@ -365,12 +336,12 @@ export default function RegisterClubPage() {
 
               {/* Field 2: Handle / Slug */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Society Handle / URL Slug <span className="text-rose-500">*</span>
                 </label>
-                <div className="flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 overflow-hidden focus-within:border-violet-500 focus-within:ring-1 focus-within:ring-violet-500">
-                  <span className="px-3 text-xs font-mono text-slate-400 border-r border-slate-200 dark:border-slate-700 select-none">
-                    campusconnect/clubs/
+                <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 overflow-hidden focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500">
+                  <span className="px-3 text-xs font-mono text-slate-400 border-r border-slate-200 select-none">
+                    /clubs/
                   </span>
                   <input
                     type="text"
@@ -379,7 +350,7 @@ export default function RegisterClubPage() {
                     value={slug}
                     onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, ""))}
                     placeholder="csi.ipec or csi_ipec"
-                    className="w-full bg-transparent px-3 py-2.5 text-xs font-mono text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none disabled:opacity-50"
+                    className="w-full bg-transparent px-3 py-2.5 text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none disabled:opacity-50"
                   />
                 </div>
                 <p className="mt-1 text-[11px] text-slate-400">
@@ -389,14 +360,14 @@ export default function RegisterClubPage() {
 
               {/* Field 3: Category */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Society Category <span className="text-rose-500">*</span>
                 </label>
                 <select
                   disabled={!isEligible || submitting}
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 disabled:opacity-50"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -408,7 +379,7 @@ export default function RegisterClubPage() {
 
               {/* Field 4: Tagline / Motto */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Tagline / Motto
                 </label>
                 <input
@@ -417,14 +388,14 @@ export default function RegisterClubPage() {
                   disabled={!isEligible || submitting}
                   value={tagline}
                   onChange={(e) => setTagline(e.target.value)}
-                  placeholder="e.g. Official Student Chapter for Innovation and Computing at IPEC"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 disabled:opacity-50"
+                  placeholder="e.g. Weekend photo walks and workshops"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
                 />
               </div>
 
               {/* Field 5: Description */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   About the Society / Mission
                 </label>
                 <textarea
@@ -434,14 +405,14 @@ export default function RegisterClubPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe your society's vision, regular events (hackathons, workshops, fests), departments, and membership process..."
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-3.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 disabled:opacity-50 resize-y"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50 resize-y"
                 />
               </div>
 
               {/* Heritage: Founded In & Founded By */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Founded Year (Optional)
                   </label>
                   <input
@@ -451,11 +422,11 @@ export default function RegisterClubPage() {
                     value={foundedIn}
                     onChange={(e) => setFoundedIn(e.target.value)}
                     placeholder="e.g. 2018 or Fall 2019"
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 disabled:opacity-50"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Founded By (Founders / Seniors)
                   </label>
                   <input
@@ -465,14 +436,14 @@ export default function RegisterClubPage() {
                     value={foundedBy}
                     onChange={(e) => setFoundedBy(e.target.value)}
                     placeholder="e.g. Ankur Kulhari & Batch of 2022"
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 disabled:opacity-50"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
                   />
                 </div>
               </div>
 
               {/* Achievements & Milestones */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Key Achievements & Honors (Optional)
                 </label>
                 <textarea
@@ -482,15 +453,15 @@ export default function RegisterClubPage() {
                   value={achievements}
                   onChange={(e) => setAchievements(e.target.value)}
                   placeholder="List major hackathon wins, campus festival records, national competitions, or key milestones..."
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-3.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 disabled:opacity-50 resize-y"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50 resize-y"
                 />
               </div>
 
               {/* Field 6: UPLOADABLE LOGO & COVER BANNER */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-slate-100">
                 {/* Logo Upload Box */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Society Logo Photo
                   </label>
                   <input
@@ -503,8 +474,8 @@ export default function RegisterClubPage() {
                   />
 
                   {logoPreview ? (
-                    <div className="relative flex items-center gap-3.5 rounded-xl border border-slate-200 dark:border-slate-700 p-3 bg-slate-50/80 dark:bg-slate-900/40">
-                      <div className="relative h-14 w-14 shrink-0 rounded-xl overflow-hidden ring-1 ring-black/10 dark:ring-white/10 bg-slate-200 dark:bg-slate-800">
+                    <div className="relative flex items-center gap-3.5 rounded-xl border border-slate-200 p-3 bg-slate-50/80">
+                      <div className="relative h-14 w-14 shrink-0 rounded-xl overflow-hidden ring-1 ring-black/10 bg-slate-200">
                         <Image fill unoptimized
                           src={logoPreview}
                           alt="Logo Preview"
@@ -512,12 +483,12 @@ export default function RegisterClubPage() {
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        <p className="text-xs font-bold text-slate-900 truncate">
                           {logoUploading ? "Uploading to Cloud..." : "Logo Ready"}
                         </p>
-                        <p className="text-[10px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
+                        <p className="text-[10px] text-emerald-600 flex items-center gap-1 mt-0.5">
                           {logoUploading ? (
-                            <Loader2 className="h-3 w-3 animate-spin text-violet-500" />
+                            <Loader2 className="h-3 w-3 animate-spin text-blue-500" />
                           ) : (
                             <CheckCircle2 className="h-3 w-3" />
                           )}
@@ -528,7 +499,7 @@ export default function RegisterClubPage() {
                         <button
                           type="button"
                           onClick={() => logoInputRef.current?.click()}
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+                          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 transition"
                           title="Change Logo"
                         >
                           <Camera className="h-4 w-4" />
@@ -536,7 +507,7 @@ export default function RegisterClubPage() {
                         <button
                           type="button"
                           onClick={handleRemoveLogo}
-                          className="rounded-lg p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                          className="rounded-lg p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition"
                           title="Remove Logo"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -548,16 +519,16 @@ export default function RegisterClubPage() {
                       type="button"
                       disabled={!isEligible || submitting || logoUploading}
                       onClick={() => logoInputRef.current?.click()}
-                      className="w-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 hover:border-violet-500 dark:border-slate-700 dark:hover:border-violet-400 p-5 bg-slate-50/50 hover:bg-slate-100/60 dark:bg-slate-900/30 dark:hover:bg-slate-800/40 transition cursor-pointer disabled:opacity-50 group min-h-[110px]"
+                      className="w-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 hover:border-blue-500 p-5 bg-slate-50/50 hover:bg-slate-100/60 transition cursor-pointer disabled:opacity-50 group min-h-[110px]"
                     >
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 group-hover:scale-105 transition mb-2">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-600 group-hover:scale-105 transition mb-2">
                         {logoUploading ? (
                           <Loader2 className="h-5 w-5 animate-spin" />
                         ) : (
                           <Upload className="h-5 w-5" />
                         )}
                       </div>
-                      <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                      <span className="text-xs font-bold text-slate-700">
                         {logoUploading ? "Scanning & Uploading..." : "Upload Society Logo"}
                       </span>
                       <span className="text-[10px] text-slate-400 mt-0.5">
@@ -569,7 +540,7 @@ export default function RegisterClubPage() {
 
                 {/* Banner Upload Box */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Cover Banner Photo (Optional)
                   </label>
                   <input
@@ -582,8 +553,8 @@ export default function RegisterClubPage() {
                   />
 
                   {bannerPreview ? (
-                    <div className="relative flex items-center gap-3.5 rounded-xl border border-slate-200 dark:border-slate-700 p-3 bg-slate-50/80 dark:bg-slate-900/40">
-                      <div className="relative h-14 w-20 shrink-0 rounded-xl overflow-hidden ring-1 ring-black/10 dark:ring-white/10 bg-slate-200 dark:bg-slate-800">
+                    <div className="relative flex items-center gap-3.5 rounded-xl border border-slate-200 p-3 bg-slate-50/80">
+                      <div className="relative h-14 w-20 shrink-0 rounded-xl overflow-hidden ring-1 ring-black/10 bg-slate-200">
                         <Image fill unoptimized
                           src={bannerPreview}
                           alt="Banner Preview"
@@ -591,12 +562,12 @@ export default function RegisterClubPage() {
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        <p className="text-xs font-bold text-slate-900 truncate">
                           {bannerUploading ? "Uploading to Cloud..." : "Banner Ready"}
                         </p>
-                        <p className="text-[10px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
+                        <p className="text-[10px] text-emerald-600 flex items-center gap-1 mt-0.5">
                           {bannerUploading ? (
-                            <Loader2 className="h-3 w-3 animate-spin text-violet-500" />
+                            <Loader2 className="h-3 w-3 animate-spin text-blue-500" />
                           ) : (
                             <CheckCircle2 className="h-3 w-3" />
                           )}
@@ -607,7 +578,7 @@ export default function RegisterClubPage() {
                         <button
                           type="button"
                           onClick={() => bannerInputRef.current?.click()}
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+                          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 transition"
                           title="Change Banner"
                         >
                           <Camera className="h-4 w-4" />
@@ -615,7 +586,7 @@ export default function RegisterClubPage() {
                         <button
                           type="button"
                           onClick={handleRemoveBanner}
-                          className="rounded-lg p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                          className="rounded-lg p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition"
                           title="Remove Banner"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -627,16 +598,16 @@ export default function RegisterClubPage() {
                       type="button"
                       disabled={!isEligible || submitting || bannerUploading}
                       onClick={() => bannerInputRef.current?.click()}
-                      className="w-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 hover:border-violet-500 dark:border-slate-700 dark:hover:border-violet-400 p-5 bg-slate-50/50 hover:bg-slate-100/60 dark:bg-slate-900/30 dark:hover:bg-slate-800/40 transition cursor-pointer disabled:opacity-50 group min-h-[110px]"
+                      className="w-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 hover:border-blue-500 p-5 bg-slate-50/50 hover:bg-slate-100/60 transition cursor-pointer disabled:opacity-50 group min-h-[110px]"
                     >
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 group-hover:scale-105 transition mb-2">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-600 group-hover:scale-105 transition mb-2">
                         {bannerUploading ? (
                           <Loader2 className="h-5 w-5 animate-spin" />
                         ) : (
                           <ImageIcon className="h-5 w-5" />
                         )}
                       </div>
-                      <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                      <span className="text-xs font-bold text-slate-700">
                         {bannerUploading ? "Scanning & Uploading..." : "Upload Cover Banner"}
                       </span>
                       <span className="text-[10px] text-slate-400 mt-0.5">
@@ -648,13 +619,13 @@ export default function RegisterClubPage() {
               </div>
 
               {/* Field 7: Social Links */}
-              <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="space-y-3 pt-2 border-t border-slate-100">
                 <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
                   Official Channels & Links
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       Instagram URL
                     </label>
                     <input
@@ -663,12 +634,12 @@ export default function RegisterClubPage() {
                       value={instagramUrl}
                       onChange={(e) => setInstagramUrl(e.target.value)}
                       placeholder="https://instagram.com/..."
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 disabled:opacity-50"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       LinkedIn URL
                     </label>
                     <input
@@ -677,12 +648,12 @@ export default function RegisterClubPage() {
                       value={linkedinUrl}
                       onChange={(e) => setLinkedinUrl(e.target.value)}
                       placeholder="https://linkedin.com/company/..."
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 disabled:opacity-50"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       YouTube Channel URL
                     </label>
                     <input
@@ -691,12 +662,12 @@ export default function RegisterClubPage() {
                       value={youtubeUrl}
                       onChange={(e) => setYoutubeUrl(e.target.value)}
                       placeholder="https://youtube.com/@..."
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 disabled:opacity-50"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       Website / GitHub URL
                     </label>
                     <input
@@ -705,19 +676,19 @@ export default function RegisterClubPage() {
                       value={websiteUrl}
                       onChange={(e) => setWebsiteUrl(e.target.value)}
                       placeholder="https://..."
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 disabled:opacity-50"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Field 8: Faculty Coordinator Information (EMAIL REMOVED) */}
-              <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="space-y-3 pt-2 border-t border-slate-100">
                 <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
                   Faculty Mentor / Teacher-in-Charge
                 </p>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                     Faculty Coordinator Name
                   </label>
                   <input
@@ -726,7 +697,7 @@ export default function RegisterClubPage() {
                     value={facultyCoordinatorName}
                     onChange={(e) => setFacultyCoordinatorName(e.target.value)}
                     placeholder="Prof. / Dr. ..."
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 disabled:opacity-50"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
                   />
                   <p className="mt-1 text-[10px] text-slate-400">
                     Faculty mentor or department teacher-in-charge overseeing this society.
@@ -735,8 +706,8 @@ export default function RegisterClubPage() {
               </div>
 
               {/* Field 9: MANDATORY ANTI-ROGUE DECLARATION CHECKBOX */}
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
-                <label className="flex items-start gap-3 rounded-xl border-2 border-amber-300 dark:border-amber-800/80 bg-amber-50/50 dark:bg-amber-950/20 p-4 cursor-pointer select-none">
+              <div className="pt-3 border-t border-slate-100">
+                <label className="flex items-start gap-3 rounded-xl border-2 border-amber-300 bg-amber-50/50 p-4 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     required
@@ -745,7 +716,7 @@ export default function RegisterClubPage() {
                     onChange={(e) => setDeclarationAccepted(e.target.checked)}
                     className="mt-0.5 h-4 w-4 rounded border-amber-400 text-amber-600 focus:ring-amber-500 cursor-pointer"
                   />
-                  <div className="text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
+                  <div className="text-xs text-amber-950 leading-relaxed">
                     <span className="font-bold">
                       Solemn Declaration under College Honor Code:
                     </span>{" "}
@@ -759,7 +730,7 @@ export default function RegisterClubPage() {
                 <button
                   type="submit"
                   disabled={!isEligible || !declarationAccepted || submitting || logoUploading || bannerUploading}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white py-3 px-4 text-xs font-bold shadow-sm transition disabled:opacity-50 cursor-pointer min-h-[44px]"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 text-xs font-bold shadow-sm transition disabled:opacity-50 cursor-pointer min-h-[44px]"
                 >
                   {submitting ? (
                     <>

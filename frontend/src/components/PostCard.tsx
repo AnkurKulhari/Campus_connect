@@ -20,7 +20,6 @@ import {
   MoreVertical,
   Trash2,
   Flag,
-  ShieldCheck,
   ChevronLeft,
   ChevronRight,
   Landmark,
@@ -96,7 +95,7 @@ export function PostCard({
 
   if (isReported) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4 text-center dark:border-slate-800 dark:bg-slate-900/60 animate-in fade-in">
+      <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4 text-center animate-in fade-in">
         <p className="text-xs text-slate-500 font-medium">
           🚩 You reported this post. It has been removed from your feed and flagged for review.
         </p>
@@ -105,14 +104,14 @@ export function PostCard({
   }
 
   return (
-    <article className="rounded-3xl border border-slate-200/80 bg-white shadow-xs dark:border-slate-800 dark:bg-[#131B2E] overflow-hidden transition-all hover:border-slate-300 dark:hover:border-slate-700">
+    <article className="rounded-3xl border border-slate-200/80 bg-white shadow-xs overflow-hidden transition-all hover:border-slate-300">
       {/* Header */}
       <div className="flex items-center justify-between p-4 pb-3 relative z-30">
         {post.club_id && post.club_name ? (
           <div className="flex items-center gap-3 min-w-0 flex-1 mr-2">
             <Link
               href={`/clubs/${post.club_slug}`}
-              className="relative flex h-10 w-10 shrink-0 select-none items-center justify-center rounded-xl bg-violet-600 font-bold text-white overflow-hidden shadow-2xs border border-violet-200/80 dark:border-violet-800/80"
+              className="relative flex h-10 w-10 shrink-0 select-none items-center justify-center rounded-xl bg-blue-600 font-bold text-white overflow-hidden shadow-2xs border border-blue-200/80"
               onContextMenu={(e) => e.preventDefault()}
             >
               {post.club_logo ? (
@@ -131,40 +130,40 @@ export function PostCard({
               <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                 <Link
                   href={`/clubs/${post.club_slug}`}
-                  className="font-bold text-xs sm:text-sm text-slate-900 hover:text-violet-600 dark:text-slate-100 dark:hover:text-violet-400 transition truncate"
+                  className="font-bold text-[15px] text-slate-900 hover:text-blue-600 transition truncate"
                 >
                   {post.club_name}
                 </Link>
 
                 <span
                   title="Official Campus Society"
-                  className="shrink-0 inline-flex items-center gap-1 rounded-md bg-purple-50 dark:bg-purple-950/70 px-1.5 py-0.2 text-[10px] font-bold text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/60"
+                  className="shrink-0 inline-flex items-center gap-1 rounded-md bg-blue-50 px-1.5 py-0.2 text-[10px] font-bold text-blue-700 border border-blue-200/60"
                 >
                   <Landmark className="h-3 w-3" />
                   <span>Society</span>
                 </span>
 
-                <span className="text-slate-300 dark:text-slate-700 text-xs">•</span>
-                <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
+                <span className="text-slate-300 text-xs">•</span>
+                <Link href={`/posts/${post.id}`} className="text-xs text-slate-500 hover:underline" title={new Date(post.created_at).toLocaleString()}>
                   {formatTwitterTimestamp(post.created_at)}
-                </span>
+                </Link>
               </div>
 
               {/* Subtitle with @slug & Author Credit */}
-              <div className="flex items-center gap-1 mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 min-w-0 truncate">
+              <div className="flex items-center gap-1 mt-0.5 text-[11px] text-slate-500 min-w-0 truncate">
                 {post.club_slug && (
                   <Link
                     href={`/clubs/${post.club_slug}`}
-                    className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 shrink-0 font-mono"
+                    className="text-slate-400 hover:text-slate-600 shrink-0 font-mono"
                   >
                     @{post.club_slug}
                   </Link>
                 )}
-                <span className="text-slate-300 dark:text-slate-600 shrink-0">•</span>
+                <span className="text-slate-300 shrink-0">•</span>
                 <span className="shrink-0">by</span>
                 <Link
                   href={`/profile/${post.author.username}`}
-                  className="font-medium text-slate-700 dark:text-slate-300 hover:underline truncate"
+                  className="font-medium text-slate-700 hover:underline truncate"
                 >
                   {post.author.full_name}
                 </Link>
@@ -175,7 +174,7 @@ export function PostCard({
           <div className="flex items-center gap-3 min-w-0 flex-1 mr-2">
             <Link
               href={`/profile/${post.author.username}`}
-              className="relative flex h-10 w-10 shrink-0 select-none items-center justify-center rounded-full bg-blue-600 font-bold text-white overflow-hidden shadow-2xs ring-1 ring-slate-200/80 dark:ring-slate-700/80"
+              className="relative flex h-10 w-10 shrink-0 select-none items-center justify-center rounded-full bg-blue-600 font-bold text-white overflow-hidden shadow-2xs ring-1 ring-slate-200/80"
               onContextMenu={(e) => e.preventDefault()}
             >
               {post.author.profile_picture ? (
@@ -194,32 +193,25 @@ export function PostCard({
               <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                 <Link
                   href={`/profile/${post.author.username}`}
-                  className="font-bold text-xs sm:text-sm text-slate-900 hover:text-blue-600 dark:text-slate-100 dark:hover:text-blue-400 transition truncate"
+                  className="font-bold text-[15px] text-slate-900 hover:text-blue-600 transition truncate"
                 >
                   {post.author.full_name}
                 </Link>
 
-                {/* Verified Student Badge */}
-                {post.author.is_id_verified && (
-                  <span
-                    title="Verified Student ID"
-                    className="inline-flex items-center text-emerald-600 dark:text-emerald-400"
-                  >
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                  </span>
-                )}
+                {/* Verified Badge */}
+                {post.author.is_id_verified && (<span className="verified" aria-label="Verified" title="Verified">✓</span>)}
 
-                <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                <span className="text-[11px] text-slate-400">
                   @{post.author.username}
                 </span>
 
                 {/* Academic Badge */}
                 {post.author.is_alumni || post.author.year === "Alumni" ? (
-                  <span className="rounded-md bg-blue-50/70 dark:bg-blue-950/50 px-1.5 py-0.2 text-[9px] font-semibold text-blue-600 dark:text-blue-400 border border-blue-200/50 dark:border-blue-900/50">
+                  <span className="rounded-md bg-blue-50/70 px-1.5 py-0.2 text-[9px] font-semibold text-blue-600 border border-blue-200/50">
                     Alumni
                   </span>
                 ) : post.author.year ? (
-                  <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 text-[9px] font-medium text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">
+                  <span className="rounded-md bg-slate-100 px-1.5 py-0.2 text-[9px] font-medium text-slate-600 border border-slate-200/60">
                     {post.author.year}
                   </span>
                 ) : null}
@@ -237,15 +229,15 @@ export function PostCard({
                   </a>
                 )}
 
-                <span className="text-slate-300 dark:text-slate-700 text-xs">•</span>
-                <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
+                <span className="text-slate-300 text-xs">•</span>
+                <Link href={`/posts/${post.id}`} className="text-xs text-slate-500 hover:underline" title={new Date(post.created_at).toLocaleString()}>
                   {formatTwitterTimestamp(post.created_at)}
-                </span>
+                </Link>
               </div>
 
               {post.author.branch && (
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+                  <span className="text-xs text-slate-500 font-medium">
                     {post.author.branch.replace(/\(.*?\)/g, "").trim()}
                   </span>
                 </div>
@@ -264,7 +256,7 @@ export function PostCard({
                 e.preventDefault();
                 setMenuOpen(!menuOpen);
               }}
-              className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition"
+              className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
               aria-label="Post options"
             >
               <MoreVertical className="h-4 w-4" />
@@ -292,7 +284,7 @@ export function PostCard({
                     e.stopPropagation();
                     e.preventDefault();
                   }}
-                  className="absolute right-0 mt-1 w-36 rounded-2xl border border-slate-200 bg-white py-1.5 shadow-xl dark:border-slate-800 dark:bg-slate-900 z-40 animate-in fade-in zoom-in-95 duration-100"
+                  className="absolute right-0 mt-1 w-36 rounded-2xl border border-slate-200 bg-white py-1.5 shadow-xl z-40 animate-in fade-in zoom-in-95 duration-100"
                 >
                   {user.username === post.author.username ? (
                     <button
@@ -303,7 +295,7 @@ export function PostCard({
                         setMenuOpen(false);
                         setShowDeleteModal(true);
                       }}
-                      className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                      className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>Delete</span>
@@ -317,7 +309,7 @@ export function PostCard({
                         setMenuOpen(false);
                         setShowReportModal(true);
                       }}
-                      className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-semibold text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition cursor-pointer"
+                      className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-semibold text-amber-600 hover:bg-amber-50 transition cursor-pointer"
                     >
                       <Flag className="h-3.5 w-3.5" />
                       <span>Report Post</span>
@@ -334,7 +326,7 @@ export function PostCard({
       {post.content && (
         <div
           onClick={() => router.push(`/posts/${post.id}`)}
-          className="px-4 pb-3 text-slate-800 dark:text-slate-200 text-sm cursor-pointer leading-relaxed"
+          className="px-4 pb-3 text-slate-800 text-base cursor-pointer leading-relaxed"
         >
           <FormattedContent text={post.content} />
         </div>
@@ -347,7 +339,7 @@ export function PostCard({
             <div
               onClick={() => router.push(`/posts/${post.id}`)}
               onContextMenu={(e) => e.preventDefault()}
-              className="relative w-full max-w-[420px] mx-auto aspect-square rounded-2xl overflow-hidden bg-slate-950/5 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center cursor-pointer group select-none shadow-xs"
+              className="relative w-full max-w-[420px] mx-auto aspect-square rounded-2xl overflow-hidden bg-slate-950/5 border border-slate-200/80 flex items-center justify-center cursor-pointer group select-none shadow-xs"
             >
               {post.media[0].media_type === "video" ? (
                 <video
@@ -377,7 +369,7 @@ export function PostCard({
             <div
               onClick={() => router.push(`/posts/${post.id}`)}
               onContextMenu={(e) => e.preventDefault()}
-              className="relative w-full max-w-[420px] mx-auto aspect-square rounded-2xl overflow-hidden bg-slate-950/5 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center cursor-pointer group select-none shadow-xs"
+              className="relative w-full max-w-[420px] mx-auto aspect-square rounded-2xl overflow-hidden bg-slate-950/5 border border-slate-200/80 flex items-center justify-center cursor-pointer group select-none shadow-xs"
             >
               {post.media[activeMediaIndex].media_type === "video" ? (
                 <video
@@ -454,16 +446,18 @@ export function PostCard({
         </div>
       )}
 
-      {/* Footer / Action Counts & Twitter-style Timestamp */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs text-slate-500">
+      {/* Post actions */}
+      <div className="flex items-center justify-between px-4 py-2.5 border-t border-slate-100 text-xs text-slate-500">
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
+            aria-label="Like"
+            aria-pressed={liked}
             onClick={handleLike}
             className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-semibold transition cursor-pointer select-none outline-hidden focus:outline-hidden ${
               liked
-                ? "text-rose-600 dark:text-rose-500 bg-rose-50/70 dark:bg-rose-950/40"
-                : "hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-800/60 dark:hover:text-rose-400"
+                ? "text-rose-600  bg-rose-50/70 "
+                : "hover:bg-slate-100 hover:text-rose-600  "
             }`}
           >
             <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} />
@@ -472,11 +466,13 @@ export function PostCard({
 
           <button
             type="button"
+            aria-label="Comments"
+            aria-expanded={showComments}
             onClick={() => setShowComments(!showComments)}
             className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-semibold transition cursor-pointer select-none outline-hidden focus:outline-hidden ${
               showComments
-                ? "bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400"
-                : "hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-slate-800/60 dark:hover:text-blue-400"
+                ? "bg-blue-50 text-blue-600  "
+                : "hover:bg-slate-100 hover:text-blue-600  "
             }`}
           >
             <MessageCircle className="h-4 w-4" />
@@ -489,7 +485,7 @@ export function PostCard({
               e.stopPropagation();
               setShowShareModal(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-semibold hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-slate-800/60 dark:hover:text-blue-400 transition cursor-pointer select-none outline-hidden focus:outline-hidden"
+            className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-semibold hover:bg-slate-100 hover:text-blue-600 transition cursor-pointer select-none outline-hidden focus:outline-hidden"
             title="Share post"
           >
             <Share2 className="h-4 w-4" />
@@ -497,17 +493,6 @@ export function PostCard({
           </button>
         </div>
 
-        {/* Twitter-style Timestamp in bottom right corner parallel to action buttons */}
-        <Link
-          href={`/posts/${post.id}`}
-          title={new Date(post.created_at).toLocaleString(undefined, {
-            dateStyle: "medium",
-            timeStyle: "short",
-          })}
-          className="text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 font-medium transition"
-        >
-          {formatTwitterTimestamp(post.created_at)}
-        </Link>
       </div>
 
       {/* Inline Comment Section Toggle */}

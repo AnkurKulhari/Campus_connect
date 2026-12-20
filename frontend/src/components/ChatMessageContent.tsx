@@ -16,7 +16,7 @@ const URL_REGEX = /(https?:\/\/[^\s]+)/g;
 export function ChatMessageContent({ content, isMe }: ChatMessageContentProps) {
   if (!content) return null;
 
-  // 1. Check if message contains a CampusConnect post link
+  // 1. Check if message contains a Unitter post link
   const postMatch = content.match(POST_LINK_REGEX);
   let sharedPostId: number | null = null;
   let textWithoutPostLink = content;
@@ -42,7 +42,7 @@ export function ChatMessageContent({ content, isMe }: ChatMessageContentProps) {
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
             className={`underline font-medium break-all hover:opacity-85 ${
-              isMe ? "text-blue-100 hover:text-white" : "text-blue-600 dark:text-blue-400"
+              isMe ? "text-blue-100 hover:text-white" : "text-blue-600 "
             }`}
           >
             {part}

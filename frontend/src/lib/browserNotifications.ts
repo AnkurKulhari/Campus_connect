@@ -28,7 +28,7 @@ export function showBrowserNotification(title: string, options?: {
 
   try {
     const notification = new Notification(title, {
-      body: options?.body || "New update on CampusConnect",
+      body: options?.body || "New update on Unitter",
       icon: options?.icon || "/apple-icon.png",
       badge: "/icon.svg",
     });

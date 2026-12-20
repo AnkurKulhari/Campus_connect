@@ -15,7 +15,7 @@ import { PostMediaCarousel } from "@/components/PostMediaCarousel";
 import { TrendingTopicsCard } from "@/components/TrendingTopicsCard";
 import { ShareModal } from "@/components/ShareModal";
 import { formatTwitterTimestamp } from "@/lib/date";
-import { useTheme } from "@/context/ThemeContext";
+import { ProfileRail } from "@/components/ProfileRail";
 import {
   ArrowLeft,
   Heart,
@@ -25,19 +25,9 @@ import {
   Loader2,
   Flag,
   Share2,
-  Compass,
-  GraduationCap,
-  Landmark,
-  Bell,
-  Search,
-  School,
-  ShieldCheck,
   UserPlus,
   UserCheck,
-  User as UserIcon,
   MessageSquare,
-  Sun,
-  Moon,
 } from "lucide-react";
 
 export default function PostDetailPage({
@@ -48,7 +38,7 @@ export default function PostDetailPage({
   const { id } = use(params);
   const router = useRouter();
   const { user } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+
 
   const [post, setPost] = useState<Post | null>(null);
   const [authorProfile, setAuthorProfile] = useState<UserProfile | null>(null);
@@ -195,7 +185,7 @@ export default function PostDetailPage({
   if (error || !post) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-        <p className="text-base font-semibold text-slate-900 dark:text-white">
+        <p className="text-base font-semibold text-slate-900">
           {error || "Post not found or has been deleted."}
         </p>
         <Link
@@ -221,124 +211,14 @@ export default function PostDetailPage({
   return (
     <>
       <div className="mx-auto max-w-7xl px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Sidebar: Campus Navigation */}
-        <aside className="hidden lg:block lg:col-span-3 space-y-4">
-          <div className="sticky top-20 space-y-4">
-            {/* Navigation Pills */}
-            <div className="rounded-3xl border border-slate-200/80 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-[#131B2E]">
-              <nav className="space-y-1">
-                <Link
-                  href="/home"
-                  className="flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80 transition"
-                >
-                  <Compass className="h-4 w-4 text-blue-500" />
-                  <span>Timeline</span>
-                </Link>
-
-                <Link
-                  href="/alumni"
-                  className="flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80 transition"
-                >
-                  <GraduationCap className="h-4 w-4 text-indigo-500" />
-                  <span>Alumni Circle</span>
-                </Link>
-
-                <Link
-                  href="/clubs"
-                  className="flex items-center justify-between rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80 transition"
-                >
-                  <div className="flex items-center gap-3">
-                    <Landmark className="h-4 w-4 text-violet-500" />
-                    <span>Clubs & Societies</span>
-                  </div>
-                  <span className="text-[10px] font-bold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-950/60 px-2 py-0.5 rounded-full border border-violet-200/60 dark:border-violet-800/50">
-                    IPEC
-                  </span>
-                </Link>
-
-                <Link
-                  href="/messages"
-                  className="flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80 transition"
-                >
-                  <MessageSquare className="h-4 w-4 text-blue-500" />
-                  <span>Messages</span>
-                </Link>
-
-                <Link
-                  href="/notifications"
-                  className="flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80 transition"
-                >
-                  <Bell className="h-4 w-4 text-amber-500" />
-                  <span>Notifications</span>
-                </Link>
-
-                <Link
-                  href="/search"
-                  className="flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80 transition"
-                >
-                  <Search className="h-4 w-4 text-emerald-500" />
-                  <span>Find Students</span>
-                </Link>
-
-                {user && (
-                  <Link
-                    href={`/profile/${user.username}`}
-                    className="flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80 transition"
-                  >
-                    <UserIcon className="h-4 w-4" />
-                    <span>My Profile</span>
-                  </Link>
-                )}
-
-                {/* Theme Mode Toggle */}
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  className="flex w-full items-center justify-between rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80 transition cursor-pointer"
-                  title="Toggle Light / Dark Mode"
-                >
-                  <div className="flex items-center gap-3">
-                    {theme === "dark" ? (
-                      <Sun className="h-4 w-4 text-amber-500" />
-                    ) : (
-                      <Moon className="h-4 w-4 text-indigo-500" />
-                    )}
-                    <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
-                  </div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full border border-slate-200/60 dark:border-slate-700/60">
-                    {theme === "dark" ? "Dark" : "Light"}
-                  </span>
-                </button>
-              </nav>
-            </div>
-
-            {/* Campus Verification Badge */}
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-900 p-5 text-white shadow-md border border-blue-500/30">
-              <div className="relative z-10">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-white border border-white/20">
-                  <School className="h-3 w-3 text-blue-200" />
-                  <span>IPEC Campus Exclusive</span>
-                </div>
-                <p className="mt-2 text-xs text-blue-100 leading-relaxed font-normal">
-                  Authentic discussion exclusively among verified IPEC students and graduates.
-                </p>
-                <div className="mt-3 inline-flex items-center gap-1 text-[11px] text-emerald-300 font-bold">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  <span>ID Card Verified Network</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        {/* Center Main Column: Post & Instagram-Style Media Carousel */}
-        <main className="col-span-12 lg:col-span-9 xl:col-span-6 space-y-4">
+      <div className="dashboard post-detail">
+        <ProfileRail />
+        <section className="space-y-4 min-w-0">
           {/* Header bar with Back button */}
           <div className="flex items-center justify-between px-1">
             <button
               onClick={handleBack}
-              className="group flex items-center gap-2 rounded-xl py-1.5 px-2.5 text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition"
+              className="group flex items-center gap-2 rounded-xl py-1.5 px-2.5 text-xs font-bold text-slate-700 hover:text-blue-600 hover:bg-slate-100 transition"
             >
               <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
               <span>Back</span>
@@ -346,7 +226,7 @@ export default function PostDetailPage({
             <span className="text-xs font-semibold text-slate-400">Post Details</span>
           </div>
 
-          <article className="rounded-3xl border border-slate-200/80 bg-white shadow-xs dark:border-slate-800 dark:bg-[#131B2E] overflow-hidden">
+          <article className="rounded-3xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
             {/* Author Header */}
             <div className="flex items-center justify-between p-4 sm:p-5 pb-3 relative z-30">
               <div className="flex items-center gap-3 min-w-0">
@@ -376,25 +256,21 @@ export default function PostDetailPage({
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <Link
                       href={`/profile/${post.author.username}`}
-                      className="font-extrabold text-sm text-slate-900 hover:text-blue-600 dark:text-white dark:hover:text-blue-400 truncate leading-tight transition"
+                      className="font-extrabold text-sm text-slate-900 hover:text-blue-600 truncate leading-tight transition"
                     >
                       {post.author.full_name}
                     </Link>
                     <span className="text-xs text-slate-400">
                       @{post.author.username}
                     </span>
-                    {post.author.is_id_verified && (
-                      <span title="Verified Student ID">
-                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                      </span>
-                    )}
+                    {post.author.is_id_verified && (<span className="verified" aria-label="Verified" title="Verified">✓</span>)}
                   </div>
 
                   {/* Academic Badge moved directly under Name & Username */}
                   {post.author.is_alumni || post.author.year === "Alumni" ? (
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50/80 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200/50 dark:border-blue-900/50">
-                        <GraduationCap className="h-2.5 w-2.5" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50/80 px-2 py-0.5 text-[10px] font-semibold text-blue-700 border border-blue-200/50">
+
                         <span>Alumni</span>
                         {post.author.branch && (
                           <span>• {post.author.branch.replace(/\(.*?\)/g, "").trim()}</span>
@@ -403,7 +279,7 @@ export default function PostDetailPage({
                     </div>
                   ) : post.author.year ? (
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50/80 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200/50 dark:border-blue-900/50">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50/80 px-2 py-0.5 text-[10px] font-semibold text-blue-700 border border-blue-200/50">
                         <span>{post.author.year}</span>
                         {post.author.branch && (
                           <span>• {post.author.branch.replace(/\(.*?\)/g, "").trim()}</span>
@@ -430,7 +306,7 @@ export default function PostDetailPage({
                       e.preventDefault();
                       setMenuOpen(!menuOpen);
                     }}
-                    className="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition"
+                    className="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
                     aria-label="Post actions"
                   >
                     <MoreVertical className="h-4 w-4" />
@@ -458,7 +334,7 @@ export default function PostDetailPage({
                           e.stopPropagation();
                           e.preventDefault();
                         }}
-                        className="absolute right-0 mt-1 w-36 rounded-2xl border border-slate-200 bg-white py-1.5 shadow-xl dark:border-slate-800 dark:bg-slate-900 z-40 animate-in fade-in zoom-in-95 duration-100"
+                        className="absolute right-0 mt-1 w-36 rounded-2xl border border-slate-200 bg-white py-1.5 shadow-xl z-40 animate-in fade-in zoom-in-95 duration-100"
                       >
                         {user.username === post.author.username ? (
                           <button
@@ -469,7 +345,7 @@ export default function PostDetailPage({
                               setMenuOpen(false);
                               setShowDeleteModal(true);
                             }}
-                            className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                            className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             <span>Delete Post</span>
@@ -483,7 +359,7 @@ export default function PostDetailPage({
                               setMenuOpen(false);
                               setShowReportModal(true);
                             }}
-                            className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-semibold text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition cursor-pointer"
+                            className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-semibold text-amber-600 hover:bg-amber-50 transition cursor-pointer"
                           >
                             <Flag className="h-3.5 w-3.5" />
                             <span>Report Post</span>
@@ -498,7 +374,7 @@ export default function PostDetailPage({
 
             {/* Post Caption / Text */}
             {post.content && (
-              <div className="px-4 sm:px-5 pb-3.5 text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed">
+              <div className="px-4 sm:px-5 pb-3.5 text-sm sm:text-base text-slate-900 leading-relaxed">
                 <FormattedContent text={post.content} />
               </div>
             )}
@@ -511,28 +387,28 @@ export default function PostDetailPage({
             )}
 
             {/* Action Bar: Like, Comments, Share & Twitter-style Timestamp */}
-            <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-t border-slate-100 dark:border-slate-800/80 text-xs">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-t border-slate-100 text-xs">
               <div className="flex items-center gap-5 sm:gap-6">
                 <button
                   onClick={handleLike}
                   className={`flex items-center gap-1.5 font-bold transition cursor-pointer ${
                     liked
-                      ? "text-rose-600 dark:text-rose-500"
-                      : "text-slate-600 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400"
+                      ? "text-rose-600 "
+                      : "text-slate-600 hover:text-rose-600  "
                   }`}
                 >
                   <Heart className={`h-4.5 w-4.5 ${liked ? "fill-current" : ""}`} />
                   <span>{likeCount} {likeCount === 1 ? "Like" : "Likes"}</span>
                 </button>
 
-                <div className="flex items-center gap-1.5 font-bold text-slate-600 dark:text-slate-400">
+                <div className="flex items-center gap-1.5 font-bold text-slate-600">
                   <MessageCircle className="h-4.5 w-4.5" />
                   <span>{commentCount} {commentCount === 1 ? "Comment" : "Comments"}</span>
                 </div>
 
                 <button
                   onClick={() => setShowShareModal(true)}
-                  className="flex items-center gap-1.5 font-semibold text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 transition cursor-pointer"
+                  className="flex items-center gap-1.5 font-semibold text-slate-500 hover:text-blue-600 transition cursor-pointer"
                   title="Share post"
                 >
                   <Share2 className="h-4 w-4" />
@@ -550,7 +426,7 @@ export default function PostDetailPage({
             </div>
 
             {/* Comments Section */}
-            <div className="border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/40 p-1">
+            <div className="border-t border-slate-100 bg-slate-50/50 p-1">
               <CommentSection
                 postId={post.id}
                 postAuthorUsername={post.author.username}
@@ -558,20 +434,20 @@ export default function PostDetailPage({
               />
             </div>
           </article>
-        </main>
+        </section>
 
         {/* Right Sidebar: Author Profile Card & Trending Topics */}
-        <aside className="hidden xl:block xl:col-span-3 space-y-4">
+        <aside className="hidden lg:block space-y-4">
           <div className="sticky top-20 space-y-4">
             {/* About the Author Card */}
-            <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#131B2E]">
+            <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-extrabold text-xs text-slate-900 dark:text-white uppercase tracking-wider">
+                <h3 className="font-extrabold text-xs text-slate-900 uppercase tracking-wider">
                   Author Info
                 </h3>
                 <Link
                   href={`/profile/${post.author.username}`}
-                  className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-[11px] font-semibold text-blue-600 hover:underline"
                 >
                   View Profile →
                 </Link>
@@ -604,45 +480,43 @@ export default function PostDetailPage({
                   <div className="flex items-center gap-1">
                     <Link
                       href={`/profile/${post.author.username}`}
-                      className="font-extrabold text-sm text-slate-900 dark:text-white truncate hover:underline"
+                      className="font-extrabold text-sm text-slate-900 truncate hover:underline"
                     >
                       {post.author.full_name}
                     </Link>
-                    {post.author.is_id_verified && (
-                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                    )}
+                    {post.author.is_id_verified && (<span className="verified" aria-label="Verified" title="Verified">✓</span>)}
                   </div>
                   <p className="text-xs text-slate-400 truncate">@{post.author.username}</p>
 
-                  <div className="mt-1.5 inline-block rounded-full bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 text-[10px] font-semibold text-blue-700 dark:text-blue-300">
+                  <div className="mt-1.5 inline-block rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-semibold text-blue-700">
                     {post.author.year || "Student"} {post.author.branch ? `• ${post.author.branch.replace(/\(.*?\)/g, "").trim()}` : ""}
                   </div>
                 </div>
               </div>
 
               {authorProfile?.bio && (
-                <p className="mt-3 text-xs text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed">
+                <p className="mt-3 text-xs text-slate-600 line-clamp-3 leading-relaxed">
                   {authorProfile.bio}
                 </p>
               )}
 
               {/* Author Stats Row */}
               {authorProfile && (
-                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-around text-center text-xs">
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-around text-center text-xs">
                   <div>
-                    <span className="font-extrabold text-slate-900 dark:text-white block">
+                    <span className="font-extrabold text-slate-900 block">
                       {authorProfile.posts_count}
                     </span>
                     <span className="text-[10px] text-slate-400">Posts</span>
                   </div>
                   <div>
-                    <span className="font-extrabold text-slate-900 dark:text-white block">
+                    <span className="font-extrabold text-slate-900 block">
                       {authorProfile.followers_count}
                     </span>
                     <span className="text-[10px] text-slate-400">Followers</span>
                   </div>
                   <div>
-                    <span className="font-extrabold text-slate-900 dark:text-white block">
+                    <span className="font-extrabold text-slate-900 block">
                       {authorProfile.following_count}
                     </span>
                     <span className="text-[10px] text-slate-400">Following</span>
@@ -658,7 +532,7 @@ export default function PostDetailPage({
                     disabled={isFollowLoading}
                     className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition shadow-2xs ${
                       authorProfile.is_following
-                        ? "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                        ? "bg-slate-100 text-slate-700 hover:bg-slate-200  "
                         : "bg-blue-600 text-white hover:bg-blue-700"
                     }`}
                   >
@@ -678,7 +552,7 @@ export default function PostDetailPage({
                   <Link
                     href={`/messages?user=${post.author.username}`}
                     title="Send Message"
-                    className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 transition"
+                    className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 transition"
                   >
                     <MessageSquare className="h-4 w-4" />
                   </Link>
@@ -686,7 +560,6 @@ export default function PostDetailPage({
               )}
             </div>
 
-            {/* Trending on Campus - Dynamic Topics from DB */}
             <TrendingTopicsCard />
           </div>
         </aside>

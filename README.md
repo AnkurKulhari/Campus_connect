@@ -1,6 +1,6 @@
-# 🎓 CampusConnect — College-Exclusive Social Network
+# Unitter
 
-CampusConnect is an exclusive social network built specifically for college students. Account registration is restricted to verified student emails (`@ipec.org.in`), ensuring an authentic campus community.
+Unitter connects students and alumni through posts, clubs and direct messages. Registration requires a verified `@ipec.org.in` email.
 
 ---
 

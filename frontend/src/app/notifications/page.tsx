@@ -18,7 +18,6 @@ import {
   CheckCheck,
   Loader2,
   Trash2,
-  Sparkles,
   ExternalLink,
   Landmark,
 } from "lucide-react";
@@ -50,7 +49,7 @@ export default function NotificationsPage() {
         prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
       );
       if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event("campusconnect-unread-update"));
+        window.dispatchEvent(new Event("unitter-unread-update"));
       }
     } catch (error) {
       alert(error instanceof Error ? error.message : "Cannot update notifications. Retry shortly.");
@@ -74,7 +73,7 @@ export default function NotificationsPage() {
       await api.notifications.delete(id);
       setNotifications((prev) => prev.filter((n) => n.id !== id));
       if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event("campusconnect-unread-update"));
+        window.dispatchEvent(new Event("unitter-unread-update"));
       }
     } catch (error) {
       alert(error instanceof Error ? error.message : "Cannot update notifications. Retry shortly.");
@@ -87,7 +86,7 @@ export default function NotificationsPage() {
       await api.notifications.markAllRead();
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
       if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event("campusconnect-unread-update"));
+        window.dispatchEvent(new Event("unitter-unread-update"));
       }
     } catch (error) {
       alert(error instanceof Error ? error.message : "Cannot update notifications. Retry shortly.");
@@ -103,7 +102,7 @@ export default function NotificationsPage() {
       await api.notifications.clearAll();
       setNotifications([]);
       if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event("campusconnect-unread-update"));
+        window.dispatchEvent(new Event("unitter-unread-update"));
       }
     } catch (error) {
       alert(error instanceof Error ? error.message : "Cannot update notifications. Retry shortly.");
@@ -132,11 +131,11 @@ export default function NotificationsPage() {
       <div className="mx-auto max-w-2xl px-4 sm:px-6 py-6 sm:py-8 pb-24 lg:pb-8">
         {/* Browser Notifications Opt-In Banner */}
         {showPermBanner && (
-          <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 p-3.5 text-white shadow-sm">
+          <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl bg-slate-900 p-4 text-white">
             <div className="flex items-center gap-2.5">
-              <Sparkles className="h-5 w-5 shrink-0 text-blue-200" />
+
               <p className="text-xs font-medium">
-                Enable desktop alerts to never miss a direct message or campus mention.
+                Get alerts on this device?
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -157,29 +156,16 @@ export default function NotificationsPage() {
         )}
 
         {/* Header & Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800 mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-2xs">
-              <Bell className="h-4 w-4" />
-            </div>
-            <div>
-              <h1 className="text-xl font-extrabold text-slate-900 dark:text-slate-100">
-                Notifications
-              </h1>
-              <p className="text-[11px] text-slate-500">
-                Activity from your IPEC peers & classmates
-              </p>
-            </div>
-          </div>
-
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 mb-4">
+          <h1 className="page-title">Notifications</h1>
           <div className="flex items-center gap-2 self-start sm:self-auto">
             {unreadExist && (
               <button
                 onClick={handleMarkAllRead}
                 disabled={markingAll}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 transition disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
               >
-                <CheckCheck className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                <CheckCheck className="h-3.5 w-3.5 text-blue-600" />
                 <span>Mark read</span>
               </button>
             )}
@@ -187,7 +173,7 @@ export default function NotificationsPage() {
               <button
                 onClick={handleClearAll}
                 disabled={clearingAll}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-rose-600 hover:border-rose-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-rose-400 transition disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-rose-600 hover:border-rose-200 transition disabled:opacity-50"
                 title="Clear all notifications"
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -198,13 +184,13 @@ export default function NotificationsPage() {
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 mb-4 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80">
+        <div className="flex items-center gap-1.5 mb-4 p-1 rounded-xl bg-slate-100">
           <button
             onClick={() => setFilter("all")}
             className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
               filter === "all"
-                ? "bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-2xs"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+                ? "bg-white  text-blue-600  shadow-2xs"
+                : "text-slate-600  hover:text-slate-900"
             }`}
           >
             All ({notifications.length})
@@ -213,8 +199,8 @@ export default function NotificationsPage() {
             onClick={() => setFilter("interactions")}
             className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
               filter === "interactions"
-                ? "bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-2xs"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+                ? "bg-white  text-blue-600  shadow-2xs"
+                : "text-slate-600  hover:text-slate-900"
             }`}
           >
             Likes & Comments (
@@ -225,8 +211,8 @@ export default function NotificationsPage() {
             onClick={() => setFilter("follows")}
             className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
               filter === "follows"
-                ? "bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-2xs"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+                ? "bg-white  text-blue-600  shadow-2xs"
+                : "text-slate-600  hover:text-slate-900"
             }`}
           >
             Follows ({notifications.filter((n) => n.type === "follow").length})
@@ -239,9 +225,9 @@ export default function NotificationsPage() {
             <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
           </div>
         ) : filteredNotifications.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 py-16 text-center bg-white dark:bg-slate-900">
+          <div className="rounded-2xl border border-dashed border-slate-300 py-16 text-center bg-white">
             <Bell className="mx-auto h-8 w-8 text-slate-400" />
-            <p className="mt-2 text-sm font-bold text-slate-900 dark:text-slate-100">
+            <p className="mt-2 text-sm font-bold text-slate-900">
               {filter === "all"
                 ? "No notifications yet"
                 : filter === "interactions"
@@ -260,8 +246,8 @@ export default function NotificationsPage() {
                 onClick={() => handleNotificationClick(n)}
                 className={`group flex items-center justify-between gap-3 rounded-2xl border p-3.5 transition cursor-pointer hover:shadow-2xs ${
                   n.is_read
-                    ? "border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900"
-                    : "border-blue-200 bg-blue-50/70 dark:border-blue-900/60 dark:bg-blue-950/20"
+                    ? "border-slate-200/80 bg-white  "
+                    : "border-blue-200 bg-blue-50/70  "
                 }`}
               >
                 <div className="flex items-start gap-3 min-w-0 flex-1">
@@ -280,7 +266,7 @@ export default function NotificationsPage() {
                         n.sender.full_name.charAt(0).toUpperCase()
                       )}
                     </div>
-                    <div className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-white dark:bg-slate-900 shadow-xs">
+                    <div className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-white shadow-xs">
                       {n.type === "like" && (
                         <Heart className="h-3 w-3 fill-rose-500 text-rose-500" />
                       )}
@@ -295,7 +281,7 @@ export default function NotificationsPage() {
 
                   {/* Notification Message */}
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs text-slate-900 dark:text-slate-100 leading-snug">
+                    <p className="text-xs text-slate-900 leading-snug">
                       <span className="font-bold hover:underline">
                         {n.sender.full_name}
                       </span>{" "}
@@ -304,7 +290,7 @@ export default function NotificationsPage() {
                           {n.type === "like" && (
                             <>
                               liked{" "}
-                              <span className="font-bold text-violet-600 dark:text-violet-400">
+                              <span className="font-bold text-blue-600">
                                 {n.club_name}
                               </span>
                               &apos;s post.
@@ -313,7 +299,7 @@ export default function NotificationsPage() {
                           {n.type === "comment" && (
                             <>
                               commented on{" "}
-                              <span className="font-bold text-violet-600 dark:text-violet-400">
+                              <span className="font-bold text-blue-600">
                                 {n.club_name}
                               </span>
                               &apos;s post.
@@ -330,7 +316,7 @@ export default function NotificationsPage() {
                     </p>
 
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
-                      <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                      <span className="text-[11px] text-slate-400">
                         {new Date(n.created_at).toLocaleDateString(undefined, {
                           month: "short",
                           day: "numeric",
@@ -340,14 +326,14 @@ export default function NotificationsPage() {
                       </span>
 
                       {n.club_name && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-violet-100 dark:bg-violet-950/70 px-1.5 py-0.5 text-[9px] font-bold text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-blue-100 px-1.5 py-0.5 text-[9px] font-bold text-blue-700 border border-blue-200">
                           <Landmark className="h-2.5 w-2.5" />
                           <span>{n.club_name}</span>
                         </span>
                       )}
 
                       {((n.type === "like" || n.type === "comment") && n.post_id) && (
-                        <span className="inline-flex items-center gap-0.5 text-[10px] text-blue-600 dark:text-blue-400 font-semibold group-hover:underline">
+                        <span className="inline-flex items-center gap-0.5 text-[10px] text-blue-600 font-semibold group-hover:underline">
                           <span>View post</span>
                           <ExternalLink className="h-2.5 w-2.5" />
                         </span>
@@ -362,7 +348,7 @@ export default function NotificationsPage() {
                   )}
                   <button
                     onClick={(e) => handleDeleteNotification(e, n.id)}
-                    className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                    className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-slate-100 transition"
                     title="Dismiss"
                     aria-label="Dismiss notification"
                   >

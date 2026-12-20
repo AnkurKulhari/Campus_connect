@@ -14,7 +14,6 @@ import {
   X,
   MessageSquare,
   Loader2,
-  ShieldCheck,
   AlertCircle,
 } from "lucide-react";
 import { ConfirmModal } from "./ConfirmModal";
@@ -252,7 +251,7 @@ export function CommentSection({
   };
 
   return (
-    <div className="border-t border-slate-100/90 bg-slate-50/50 p-4 sm:p-5 dark:border-slate-800/80 dark:bg-slate-900/60 rounded-b-2xl">
+    <div className="border-t border-slate-100/90 bg-slate-50/50 p-4 sm:p-5 rounded-b-2xl">
       {/* Modern Floating Composer Box */}
       {user ? (
         <form onSubmit={handleSubmit} className="mb-5">
@@ -260,7 +259,7 @@ export function CommentSection({
             {/* User Avatar */}
             <div
               onContextMenu={(e) => e.preventDefault()}
-              className="relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 select-none items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white shadow-2xs ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden"
+              className="relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 select-none items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white shadow-2xs ring-1 ring-slate-200 overflow-hidden"
             >
               {user.profile_picture ? (
                 <Image
@@ -276,7 +275,7 @@ export function CommentSection({
             </div>
 
             {/* Input card with expanding textarea */}
-            <div className="flex-1 rounded-2xl border border-slate-200/90 bg-white shadow-2xs transition-all focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15 dark:border-slate-800 dark:bg-[#131B2E]">
+            <div className="flex-1 rounded-2xl border border-slate-200/90 bg-white shadow-2xs transition-all focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
               <textarea
                 ref={textareaRef}
                 value={newComment}
@@ -286,17 +285,17 @@ export function CommentSection({
                 placeholder="Write a comment..."
                 maxLength={500}
                 rows={isFocused || newComment.length > 0 ? 2 : 1}
-                className="w-full resize-none bg-transparent px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden dark:text-white dark:placeholder:text-slate-500 leading-relaxed"
+                className="w-full resize-none bg-transparent px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden leading-relaxed"
               />
 
               {/* Composer Toolbar */}
               {(isFocused || newComment.length > 0) && (
-                <div className="flex items-center justify-between border-t border-slate-100 px-3.5 py-2 dark:border-slate-800/80">
+                <div className="flex items-center justify-between border-t border-slate-100 px-3.5 py-2">
                   <span
                     className={`text-[11px] font-mono ${
                       newComment.length > 450
                         ? "text-rose-500 font-semibold"
-                        : "text-slate-400 dark:text-slate-500"
+                        : "text-slate-400 "
                     }`}
                   >
                     {newComment.length}/500
@@ -313,7 +312,7 @@ export function CommentSection({
                             textareaRef.current.style.height = "auto";
                           }
                         }}
-                        className="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
+                        className="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:text-slate-600 transition cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -333,10 +332,10 @@ export function CommentSection({
           </div>
         </form>
       ) : (
-        <div className="mb-5 rounded-xl border border-slate-200/80 bg-white/70 p-3 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
+        <div className="mb-5 rounded-xl border border-slate-200/80 bg-white/70 p-3 text-center text-xs text-slate-500">
           <Link
             href="/login"
-            className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
+            className="font-semibold text-blue-600 hover:underline"
           >
             Sign in
           </Link>{" "}
@@ -349,23 +348,23 @@ export function CommentSection({
         <div className="space-y-3 py-2">
           {[1, 2].map((i) => (
             <div key={i} className="flex items-start gap-3 p-2 animate-pulse">
-              <div className="h-8 w-8 rounded-full bg-slate-200 dark:bg-slate-800 shrink-0" />
+              <div className="h-8 w-8 rounded-full bg-slate-200 shrink-0" />
               <div className="flex-1 space-y-2">
-                <div className="h-3 w-28 rounded bg-slate-200 dark:bg-slate-800" />
-                <div className="h-3 w-3/4 rounded bg-slate-200/70 dark:bg-slate-800/70" />
+                <div className="h-3 w-28 rounded bg-slate-200" />
+                <div className="h-3 w-3/4 rounded bg-slate-200/70" />
               </div>
             </div>
           ))}
         </div>
       ) : comments.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 text-center">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800/80 dark:text-slate-400 mb-2">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400 mb-2">
             <MessageSquare className="h-5 w-5" />
           </div>
-          <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
+          <p className="text-xs font-bold text-slate-700">
             No comments yet
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">
+          <p className="mt-0.5 text-[11px] text-slate-400">
             Start the conversation — share your thoughts with your classmates.
           </p>
         </div>
@@ -383,13 +382,13 @@ export function CommentSection({
             return (
               <div
                 key={comment.tempId || comment.id}
-                className="group relative flex items-start gap-3 rounded-2xl p-2.5 transition-colors hover:bg-slate-100/70 dark:hover:bg-slate-800/40"
+                className="group relative flex items-start gap-3 rounded-2xl p-2.5 transition-colors hover:bg-slate-100/70"
               >
                 {/* Author Avatar */}
                 <Link
                   href={`/profile/${comment.author.username}`}
                   onContextMenu={(e) => e.preventDefault()}
-                  className="relative flex h-8 w-8 shrink-0 select-none items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white shadow-2xs ring-1 ring-slate-200/80 dark:ring-slate-700/80 overflow-hidden mt-0.5"
+                  className="relative flex h-8 w-8 shrink-0 select-none items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white shadow-2xs ring-1 ring-slate-200/80 overflow-hidden mt-0.5"
                 >
                   {comment.author.profile_picture ? (
                     <Image
@@ -411,47 +410,40 @@ export function CommentSection({
                     <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                       <Link
                         href={`/profile/${comment.author.username}`}
-                        className="font-semibold text-xs sm:text-[13px] text-slate-900 hover:text-blue-600 dark:text-slate-100 dark:hover:text-blue-400 transition truncate"
+                        className="font-semibold text-xs sm:text-[13px] text-slate-900 hover:text-blue-600 transition truncate"
                       >
                         {comment.author.full_name}
                       </Link>
 
-                      {comment.author.is_id_verified && (
-                        <span
-                          title="Verified Student ID"
-                          className="inline-flex items-center text-emerald-600 dark:text-emerald-400"
-                        >
-                          <ShieldCheck className="h-3.5 w-3.5" />
-                        </span>
-                      )}
+                      {comment.author.is_id_verified && (<span className="verified" aria-label="Verified" title="Verified">✓</span>)}
 
                       {/* OP Badge if comment author is the post author */}
                       {isAuthor && (
-                        <span className="rounded-md bg-blue-50 px-1.5 py-0.2 text-[10px] font-bold text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60">
+                        <span className="rounded-md bg-blue-50 px-1.5 py-0.2 text-[10px] font-bold text-blue-700 border border-blue-200/60">
                           Author
                         </span>
                       )}
 
-                      <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                      <span className="text-[11px] text-slate-400">
                         @{comment.author.username}
                       </span>
 
                       {/* Academic Year Badge */}
                       {comment.author.is_alumni ? (
-                        <span className="rounded-md bg-blue-50/70 dark:bg-blue-950/50 px-1.5 py-0.2 text-[9px] font-semibold text-blue-600 dark:text-blue-400">
+                        <span className="rounded-md bg-blue-50/70 px-1.5 py-0.2 text-[9px] font-semibold text-blue-600">
                           Alumni
                         </span>
                       ) : comment.author.year ? (
-                        <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 text-[9px] font-medium text-slate-600 dark:text-slate-300">
+                        <span className="rounded-md bg-slate-100 px-1.5 py-0.2 text-[9px] font-medium text-slate-600">
                           {comment.author.year}
                         </span>
                       ) : null}
 
-                      <span className="text-slate-300 dark:text-slate-700 text-xs">
+                      <span className="text-slate-300 text-xs">
                         •
                       </span>
 
-                      <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
+                      <span className="text-[11px] text-slate-400 font-medium">
                         {isPosting
                           ? "just now"
                           : formatTwitterTimestamp(comment.created_at)}
@@ -468,7 +460,7 @@ export function CommentSection({
                               setEditingId(comment.id);
                               setEditText(comment.content);
                             }}
-                            className="rounded-lg p-1 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition cursor-pointer"
+                            className="rounded-lg p-1 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 transition cursor-pointer"
                             title="Edit comment (available for 2 mins)"
                           >
                             <Edit2 className="h-3 w-3" />
@@ -477,7 +469,7 @@ export function CommentSection({
                         <button
                           type="button"
                           onClick={() => setDeleteCommentId(comment.id)}
-                          className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 transition cursor-pointer"
+                          className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
                           title="Delete comment"
                         >
                           <Trash2 className="h-3 w-3" />
@@ -494,13 +486,13 @@ export function CommentSection({
                         onChange={(e) => setEditText(e.target.value)}
                         maxLength={500}
                         rows={2}
-                        className="w-full resize-none rounded-xl border border-blue-400 bg-white p-2.5 text-xs sm:text-sm text-slate-900 focus:outline-hidden dark:border-blue-500 dark:bg-slate-800 dark:text-white"
+                        className="w-full resize-none rounded-xl border border-blue-400 bg-white p-2.5 text-xs sm:text-sm text-slate-900 focus:outline-hidden"
                       />
                       <div className="flex items-center justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => setEditingId(null)}
-                          className="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-500 hover:bg-slate-200/50 dark:text-slate-400 dark:hover:bg-slate-800 transition cursor-pointer"
+                          className="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-500 hover:bg-slate-200/50 transition cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -517,13 +509,13 @@ export function CommentSection({
                     </div>
                   ) : (
                     <>
-                      <p className="mt-1 text-xs sm:text-[13px] text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap break-words">
+                      <p className="mt-1 text-xs sm:text-[13px] text-slate-800 leading-relaxed whitespace-pre-wrap break-words">
                         {comment.content}
                       </p>
 
                       {/* Posting status indicator directly under it */}
                       {isPosting && (
-                        <div className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-blue-600 dark:text-blue-400 animate-pulse">
+                        <div className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-blue-600 animate-pulse">
                           <Loader2 className="h-3 w-3 animate-spin" />
                           <span>Posting...</span>
                         </div>
@@ -531,7 +523,7 @@ export function CommentSection({
 
                       {/* Failed posting indicator directly under it with retry & dismiss */}
                       {isFailed && (
-                        <div className="mt-2 flex items-center gap-2 rounded-xl bg-rose-50/80 px-2.5 py-1.5 text-xs text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 border border-rose-200/60 dark:border-rose-900/50">
+                        <div className="mt-2 flex items-center gap-2 rounded-xl bg-rose-50/80 px-2.5 py-1.5 text-xs text-rose-600 border border-rose-200/60">
                           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                           <span className="truncate text-[11px] font-medium">
                             {comment.errorMessage || "Failed to post comment"}
@@ -548,7 +540,7 @@ export function CommentSection({
                             onClick={() =>
                               comment.tempId && handleDismissFailed(comment.tempId)
                             }
-                            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer shrink-0"
+                            className="text-slate-400 hover:text-slate-600 cursor-pointer shrink-0"
                             title="Dismiss"
                           >
                             <X className="h-3.5 w-3.5" />

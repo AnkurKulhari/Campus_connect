@@ -8,7 +8,6 @@ import { api } from "@/lib/api";
 import {
   Heart,
   MessageCircle,
-  ShieldCheck,
   Layers,
   ArrowUpRight,
   AlertCircle,
@@ -59,7 +58,7 @@ export function ChatPostPreview({ postId, isMe }: ChatPostPreviewProps) {
         className={`my-1.5 flex items-center gap-2 rounded-2xl p-3 text-xs border ${
           isMe
             ? "border-blue-400/40 bg-blue-700/40 text-blue-100"
-            : "border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-900/60"
+            : "border-slate-200 bg-slate-50 text-slate-500  "
         } w-[260px] sm:w-[290px]`}
       >
         <Loader2 className="h-4 w-4 animate-spin shrink-0" />
@@ -75,7 +74,7 @@ export function ChatPostPreview({ postId, isMe }: ChatPostPreviewProps) {
         className={`my-1.5 flex items-center gap-2 rounded-2xl p-3 text-xs border cursor-pointer ${
           isMe
             ? "border-blue-400/30 bg-blue-700/30 text-blue-200"
-            : "border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-900/60"
+            : "border-slate-200 bg-slate-50 text-slate-500  "
         } w-[260px] sm:w-[290px]`}
       >
         <AlertCircle className="h-4 w-4 shrink-0 text-amber-500" />
@@ -92,7 +91,7 @@ export function ChatPostPreview({ postId, isMe }: ChatPostPreviewProps) {
       className={`my-1.5 overflow-hidden rounded-2xl border transition-all cursor-pointer shadow-sm hover:opacity-95 w-[260px] sm:w-[290px] ${
         isMe
           ? "border-white/20 bg-blue-700/60 text-white backdrop-blur-xs hover:border-white/30"
-          : "border-slate-200/90 bg-slate-50/90 text-slate-900 dark:border-slate-800 dark:bg-slate-900/90 dark:text-white hover:border-slate-300 dark:hover:border-slate-700"
+          : "border-slate-200/90 bg-slate-50/90 text-slate-900    hover:border-slate-300 "
       }`}
     >
       {/* Author Header */}
@@ -116,9 +115,7 @@ export function ChatPostPreview({ postId, isMe }: ChatPostPreviewProps) {
             <span className="font-bold text-xs truncate leading-tight">
               {post.author.full_name}
             </span>
-            {post.author.is_id_verified && (
-              <ShieldCheck className="h-3 w-3 text-emerald-400 shrink-0" />
-            )}
+            {post.author.is_id_verified && (<span className="verified" aria-label="Verified" title="Verified">✓</span>)}
           </div>
           <p
             className={`text-[10px] truncate leading-tight ${
@@ -154,7 +151,7 @@ export function ChatPostPreview({ postId, isMe }: ChatPostPreviewProps) {
         <div className="px-3 pt-2">
           <p
             className={`text-xs leading-relaxed line-clamp-3 ${
-              isMe ? "text-blue-50/90" : "text-slate-700 dark:text-slate-300"
+              isMe ? "text-blue-50/90" : "text-slate-700 "
             }`}
           >
             {post.content}
@@ -167,7 +164,7 @@ export function ChatPostPreview({ postId, isMe }: ChatPostPreviewProps) {
         className={`flex items-center justify-between px-3 py-2 text-[10px] border-t mt-2 ${
           isMe
             ? "border-white/10 text-blue-100/80"
-            : "border-slate-200/60 dark:border-slate-800 text-slate-400"
+            : "border-slate-200/60  text-slate-400"
         }`}
       >
         <div className="flex items-center gap-2.5">
@@ -183,7 +180,7 @@ export function ChatPostPreview({ postId, isMe }: ChatPostPreviewProps) {
 
         <span
           className={`inline-flex items-center gap-0.5 font-bold ${
-            isMe ? "text-white" : "text-blue-600 dark:text-blue-400"
+            isMe ? "text-white" : "text-blue-600 "
           }`}
         >
           <span>View Post</span>

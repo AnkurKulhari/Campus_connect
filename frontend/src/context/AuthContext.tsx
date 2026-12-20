@@ -32,18 +32,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    let active = true;
     const clear = () => {
       generation.current++;
       setUser(null);
       setUnreadMsgs(0);
       setUnreadNotifs(0);
     };
-    window.addEventListener("campusconnect-session-ended", clear);
+    window.addEventListener("unitter-session-ended", clear);
     removeToken();
     refreshUser().catch((err) => {
       if (!(err instanceof ApiError && err.status === 401)) console.warn("Session check failed", err);
-    }).finally(() => setIsLoading(false));
-    return () => window.removeEventListener("campusconnect-session-ended", clear);
+    }).finally(() => {
+      if (active) setIsLoading(false);
+    });
+    return () => {
+      active = false;
+      window.removeEventListener("unitter-session-ended", clear);
+    };
   }, [refreshUser]);
 
   useEffect(() => {
@@ -62,12 +68,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
     update();
     const timer = setInterval(update, 45000);
-    window.addEventListener("campusconnect-unread-update", update);
+    window.addEventListener("unitter-unread-update", update);
     document.addEventListener("visibilitychange", update);
     return () => {
       active = false;
       clearInterval(timer);
-      window.removeEventListener("campusconnect-unread-update", update);
+      window.removeEventListener("unitter-unread-update", update);
       document.removeEventListener("visibilitychange", update);
     };
   }, [user]);
@@ -81,7 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await api.auth.logout();
       removeToken();
-      window.dispatchEvent(new Event("campusconnect-session-ended"));
+      window.dispatchEvent(new Event("unitter-session-ended"));
       router.replace("/login");
     } catch {
       alert("Sign out failed. Check your connection and retry.");

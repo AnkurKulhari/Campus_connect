@@ -22,7 +22,7 @@ export function FormattedContent({
             <Link
               href={"/home?tag=" + encodeURIComponent(part.substring(1))}
               key={index}
-              className="font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer inline-block"
+              className="font-semibold text-blue-600 hover:underline cursor-pointer inline-block"
               onClick={(e) => {
                 e.stopPropagation();
               }}
@@ -39,7 +39,7 @@ export function FormattedContent({
               href={part}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-600 dark:text-blue-400 hover:underline break-all"
+              className="text-blue-600 hover:underline break-all"
               onClick={(e) => e.stopPropagation()}
             >
               {part}

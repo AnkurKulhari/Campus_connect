@@ -149,7 +149,7 @@ def assert_safe_content(text: str | None, content_type: str = "Post") -> None:
         raise HTTPException(
             status_code=400,
             detail=(
-                f"{content_type} rejected: Content violates CampusConnect community guidelines "
+                f"{content_type} rejected: Content violates Unitter community guidelines "
                 "(profanity, abusive language, or 18+ explicit content is strictly not permitted on this campus network)."
             ),
         )
@@ -198,7 +198,7 @@ def assert_safe_image(image_bytes: bytes, filename: str = "Image") -> None:
             status_code=400,
             detail=(
                 f"Photo rejected: '{filename}' contains 18+ explicit or adult content ({cls_clean}). "
-                "Uploading adult or sexually explicit media is strictly prohibited on CampusConnect."
+                "Uploading adult or sexually explicit media is strictly prohibited on Unitter."
             ),
         )
 

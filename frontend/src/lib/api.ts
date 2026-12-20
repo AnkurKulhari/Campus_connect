@@ -95,7 +95,7 @@ async function request<T>(
 
     if (response.status === 401 && typeof window !== "undefined") {
       removeToken();
-      window.dispatchEvent(new Event("campusconnect-session-ended"));
+      window.dispatchEvent(new Event("unitter-session-ended"));
     }
 
     throw new ApiError(response.status, detail);

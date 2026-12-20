@@ -18,11 +18,11 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   if (isLoading) {
     return (
       <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 shadow-xs border border-blue-200/50 dark:border-blue-800/40">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 shadow-xs border border-blue-200/50">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
-        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-          Verifying campus authorization...
+        <p className="text-xs font-semibold text-slate-500">
+          Signing you in…
         </p>
       </div>
     );

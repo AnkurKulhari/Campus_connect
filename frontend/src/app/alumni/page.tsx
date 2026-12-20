@@ -7,12 +7,8 @@ import { api, safeLink } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { UserProfile } from "@/types";
 import {
-  GraduationCap,
   Search,
-  UserPlus,
-  UserCheck,
   Loader2,
-  ShieldCheck,
   MessageSquare,
 } from "lucide-react";
 import { LinkedinIcon } from "@/components/icons/LinkedinIcon";
@@ -93,25 +89,7 @@ export default function AlumniCirclePage() {
   return (
     <>
       <div className="mx-auto max-w-5xl px-4 py-6 sm:py-8 pb-24 lg:pb-8">
-      {/* Header Banner - High contrast modern navy gradient */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-6 sm:p-10 text-white shadow-xl">
-        <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/20 px-3 py-1 text-xs font-semibold backdrop-blur-md text-blue-200 border border-blue-400/30 mb-4">
-            <GraduationCap className="h-4 w-4 text-blue-400" />
-            <span>IPEC Alumni Network</span>
-          </div>
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-            Alumni Circle
-          </h1>
-          <p className="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
-            Connect with graduated seniors from Inderprastha Engineering College. Find career guidance, discover industry opportunities, and expand your professional network.
-          </p>
-        </div>
-
-        {/* Decorative background glow */}
-        <div className="absolute -right-10 -bottom-10 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl" />
-        <div className="absolute right-20 top-0 h-40 w-40 rounded-full bg-indigo-500/20 blur-2xl" />
-      </div>
+      <h1 className="page-title">Alumni</h1>
 
       {/* Controls: Search & Branch Pills */}
       <div className="mt-8 space-y-4">
@@ -122,7 +100,7 @@ export default function AlumniCirclePage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search alumni by name, username, company, or skills..."
-            className="w-full rounded-xl border border-slate-200 bg-white pl-11 pr-4 py-3 text-xs text-slate-900 placeholder-slate-400 shadow-2xs focus:border-blue-500 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+            className="w-full rounded-xl border border-slate-200 bg-white pl-11 pr-4 py-3 text-xs text-slate-900 placeholder-slate-400 shadow-2xs focus:border-blue-500 focus:outline-none"
           />
         </div>
 
@@ -137,7 +115,7 @@ export default function AlumniCirclePage() {
                 className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                   isSelected
                     ? "bg-blue-600 text-white shadow-xs"
-                    : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                    : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50    "
                 }`}
               >
                 {pill}
@@ -161,9 +139,9 @@ export default function AlumniCirclePage() {
           <p className="text-xs text-slate-500">Connecting to Alumni Circle...</p>
         </div>
       ) : alumni.length === 0 ? (
-        <div className="mt-12 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 p-12 text-center bg-white dark:bg-slate-900">
-          <GraduationCap className="mx-auto h-12 w-12 text-slate-400" />
-          <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-slate-100">
+        <div className="mt-12 rounded-2xl border border-dashed border-slate-300 p-12 text-center bg-white">
+
+          <h3 className="mt-3 text-base font-bold text-slate-900">
             No Alumni Found
           </h3>
           <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
@@ -177,7 +155,7 @@ export default function AlumniCirclePage() {
           {alumni.map((alumnus) => (
             <div
               key={alumnus.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900 hover:border-blue-400 dark:hover:border-blue-500 transition"
+              className="directory-card flex flex-col justify-between p-5"
             >
               <div>
                 {/* Avatar & Verification */}
@@ -202,9 +180,9 @@ export default function AlumniCirclePage() {
                   {alumnus.is_id_verified && (
                     <span
                       title="Verified College ID"
-                      className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+                      className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700"
                     >
-                      <ShieldCheck className="h-3 w-3" />
+
                       <span>Verified</span>
                     </span>
                   )}
@@ -214,16 +192,16 @@ export default function AlumniCirclePage() {
                 <div className="mt-3">
                   <Link
                     href={`/profile/${alumnus.username}`}
-                    className="font-bold text-slate-900 hover:underline dark:text-slate-100 block truncate"
+                    className="font-bold text-slate-900 hover:underline block truncate"
                   >
                     {alumnus.full_name}
                   </Link>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 block truncate">
+                  <span className="text-xs text-slate-500 block truncate">
                     @{alumnus.username}
                   </span>
 
-                  <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-                    <GraduationCap className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                  <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
+
                     <span>
                       Alumni {alumnus.branch ? `• ${alumnus.branch.replace(/\(.*?\)/g, "").trim()}` : ""}
                     </span>
@@ -232,20 +210,20 @@ export default function AlumniCirclePage() {
 
                 {/* Bio */}
                 {alumnus.bio && (
-                  <p className="mt-3 text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                  <p className="mt-3 text-xs text-slate-600 line-clamp-2 leading-relaxed">
                     {alumnus.bio}
                   </p>
                 )}
               </div>
 
               {/* Action Buttons */}
-              <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+              <div className="mt-5 pt-4 border-t border-slate-100 space-y-2">
                 {safeLink(alumnus.linkedin_url, "linkedin.com") ? (
                   <a
                     href={safeLink(alumnus.linkedin_url, "linkedin.com")}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#0077b5]/10 py-2 text-xs font-semibold text-[#0077b5] dark:bg-[#0077b5]/20 dark:text-blue-300 hover:bg-[#0077b5] hover:text-white transition"
+                    className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#0077b5]/10 py-2 text-xs font-semibold text-[#0077b5] hover:bg-[#0077b5] hover:text-white transition"
                   >
                     <LinkedinIcon className="h-3.5 w-3.5" />
                     <span>Connect on LinkedIn</span>
@@ -255,7 +233,7 @@ export default function AlumniCirclePage() {
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/profile/${alumnus.username}`}
-                    className="flex-1 rounded-xl border border-slate-200 bg-white py-1.5 text-center text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition"
+                    className="flex-1 rounded-xl border border-slate-200 bg-white py-1.5 text-center text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
                   >
                     View Profile
                   </Link>
@@ -265,30 +243,20 @@ export default function AlumniCirclePage() {
                       <Link
                         href={`/messages?user=${alumnus.username}`}
                         title="Direct Message"
-                        className="flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition"
+                        className="flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 transition"
                       >
                         <MessageSquare className="h-4 w-4" />
                       </Link>
 
                       <button
                         onClick={() => handleFollowToggle(alumnus.username)}
-                        className={`flex items-center justify-center gap-1 rounded-xl px-4 py-1.5 text-xs font-semibold transition ${
+                        className={`flex items-center justify-center gap-1 rounded-full px-3 py-2 text-sm font-semibold transition ${
                           alumnus.is_following
-                            ? "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                            ? "bg-slate-100 text-slate-700 hover:bg-slate-200  "
                             : "bg-blue-600 text-white hover:bg-blue-700 shadow-2xs"
                         }`}
                       >
-                        {alumnus.is_following ? (
-                          <>
-                            <UserCheck className="h-3.5 w-3.5" />
-                            <span>Following</span>
-                          </>
-                        ) : (
-                          <>
-                            <UserPlus className="h-3.5 w-3.5" />
-                            <span>Follow</span>
-                          </>
-                        )}
+                        {alumnus.is_following ? "Following" : "Follow"}
                       </button>
                     </>
                   )}
@@ -305,7 +273,7 @@ export default function AlumniCirclePage() {
           <button
             onClick={() => fetchAlumni(search, selectedBranch, page + 1, true)}
             disabled={loadingMore}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 transition"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
           >
             {loadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>Load More Alumni</span>

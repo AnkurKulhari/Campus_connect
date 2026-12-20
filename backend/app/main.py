@@ -10,7 +10,7 @@ from app.core.config import settings
 from app.routers import auth, users, posts, likes, notifications, messages, clubs
 from app.routers.comments import posts_router as comments_posts_router, comments_router
 
-app = FastAPI(title="CampusConnect API", version="1.0.0")
+app = FastAPI(title="Unitter API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -64,7 +64,7 @@ app.include_router(clubs.router)
 
 @app.get("/", tags=["Root"])
 def home():
-    return {"message": "CampusConnect API"}
+    return {"message": "Unitter API"}
 
 
 @app.get("/health", tags=["Health"])

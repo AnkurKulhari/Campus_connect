@@ -245,7 +245,7 @@ class CampusTests(unittest.TestCase):
                 self.assertTrue(tls.check_hostname)
                 self.assertGreater(tls.cert_store_stats()["x509_ca"], 0)
             payload = json.loads(deliver.call_args.args[0].data)
-            self.assertEqual(payload["from"], "CampusConnect <verify@example.org>")
+            self.assertEqual(payload["from"], "Unitter <verify@example.org>")
 
     def test_otp_delivery_logs(self):
         with (

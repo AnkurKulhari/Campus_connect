@@ -11,11 +11,8 @@ import {
   Image as ImageIcon,
   X,
   Loader2,
-  Sparkles,
-  GraduationCap,
   Check,
   AlertCircle,
-  Tag,
   Landmark,
   ChevronDown,
 } from "lucide-react";
@@ -67,30 +64,10 @@ export function CreatePostBox({
 
   if (user.is_alumni || user.year === "Alumni") {
     return (
-      <div className="rounded-3xl border border-blue-100 bg-blue-50/50 p-4 dark:border-blue-900/40 dark:bg-[#131B2E] shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-sm">
-            <GraduationCap className="h-5 w-5" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span>Alumni Circle Mode</span>
-              <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                Read-Only
-              </span>
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-              Welcome back, graduate! As an alumnus, your account has browse and networking access. Publishing new posts is reserved for currently enrolled students.
-            </p>
-          </div>
-          <a
-            href="/alumni"
-            className="hidden sm:inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 transition shadow-xs"
-          >
-            Alumni Circle →
-          </a>
-        </div>
-      </div>
+      <p className="panel p-4">
+        Alumni can browse posts and <a href="/alumni" className="underline">connect with graduates</a>.
+        Only current students can publish posts.
+      </p>
     );
   }
 
@@ -142,7 +119,7 @@ export function CreatePostBox({
         if (safety.isExplicit) {
           setError(
             safety.reason ||
-              `Photo '${f.name}' was rejected by CampusConnect safety filters.`
+              `Photo '${f.name}' was rejected by Unitter safety filters.`
           );
           if (fileInputRef.current) fileInputRef.current.value = "";
           return;
@@ -214,17 +191,17 @@ export function CreatePostBox({
   };
 
   return (
-    <div className="rounded-3xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs dark:border-slate-800 dark:bg-[#131B2E] transition">
+    <div className="panel composer">
       <form onSubmit={handleSubmit}>
         {/* Fixed Society Indicator (when inside club page) */}
         {fixedClub ? (
-          <div className="relative mb-3.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="relative mb-3.5 pb-3 border-b border-slate-100">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-semibold text-slate-500">
                 Publishing as:
               </span>
-              <div className="inline-flex items-center gap-2 rounded-xl bg-violet-50 dark:bg-violet-950/60 border border-violet-200 dark:border-violet-800 px-3 py-1.5 text-xs font-bold text-violet-800 dark:text-violet-200 shadow-2xs">
-                <div className="relative flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-violet-600 text-[9px] text-white font-bold overflow-hidden">
+              <div className="inline-flex items-center gap-2 rounded-xl bg-blue-50 border border-blue-200 px-3 py-1.5 text-xs font-bold text-blue-800 shadow-2xs">
+                <div className="relative flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[9px] text-white font-bold overflow-hidden">
                   {fixedClub.logo_url ? (
                     <Image
                       src={fixedClub.logo_url}
@@ -237,23 +214,23 @@ export function CreatePostBox({
                   )}
                 </div>
                 <span>{fixedClub.name}</span>
-                <span className="text-[10px] font-semibold text-violet-500 dark:text-violet-400 font-mono">
+                <span className="text-[10px] font-semibold text-blue-500 font-mono">
                   @{fixedClub.slug}
                 </span>
               </div>
             </div>
           </div>
         ) : manageableClubs.length > 0 ? (
-          <div className="relative mb-3.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="relative mb-3.5 pb-3 border-b border-slate-100">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-semibold text-slate-500">
                 Publishing as:
               </span>
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setShowIdentityMenu(!showIdentityMenu)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition shadow-2xs cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 transition shadow-2xs cursor-pointer"
                 >
                   <div className="relative flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[9px] text-white font-bold overflow-hidden">
                     {selectedClub ? (
@@ -285,7 +262,7 @@ export function CreatePostBox({
                 </button>
 
                 {showIdentityMenu && (
-                  <div className="absolute right-0 top-full mt-1.5 z-30 w-72 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B2E] p-1.5 shadow-xl animate-in fade-in duration-100">
+                  <div className="absolute right-0 top-full mt-1.5 z-30 w-72 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl animate-in fade-in duration-100">
                     <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       Switch Author Identity
                     </div>
@@ -299,8 +276,8 @@ export function CreatePostBox({
                       }}
                       className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs transition cursor-pointer ${
                         selectedClub === null
-                          ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 font-bold"
-                          : "text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                          ? "bg-blue-50 text-blue-700   font-bold"
+                          : "text-slate-700  hover:bg-slate-50 "
                       }`}
                     >
                       <div className="flex items-center gap-2 truncate">
@@ -337,12 +314,12 @@ export function CreatePostBox({
                           }}
                           className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs transition mt-0.5 cursor-pointer ${
                             isSelected
-                              ? "bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300 font-bold"
-                              : "text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                              ? "bg-blue-50 text-blue-700   font-bold"
+                              : "text-slate-700  hover:bg-slate-50 "
                           }`}
                         >
                           <div className="flex items-center gap-2 truncate">
-                            <div className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-violet-600 text-[10px] text-white font-bold overflow-hidden">
+                            <div className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[10px] text-white font-bold overflow-hidden">
                               {c.logo_url ? (
                                 <Image
                                   src={c.logo_url}
@@ -359,7 +336,7 @@ export function CreatePostBox({
                               <p className="text-[10px] text-slate-400 font-normal">@{c.slug} • {c.role.replace("_", " ")}</p>
                             </div>
                           </div>
-                          {isSelected && <Check className="h-4 w-4 text-violet-600 shrink-0" />}
+                          {isSelected && <Check className="h-4 w-4 text-blue-600 shrink-0" />}
                         </button>
                       );
                     })}
@@ -397,8 +374,8 @@ export function CreatePostBox({
             )}
           </div>
 
-          <div className="flex-1">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900/60 p-3 shadow-2xs">
+          <div className="flex-1 min-w-0">
+            <div>
               <textarea
                 ref={textareaRef}
                 value={content}
@@ -406,34 +383,32 @@ export function CreatePostBox({
                   setContent(e.target.value);
                   if (error) setError(null);
                 }}
+                aria-label="Post text"
                 placeholder={
                   selectedClub
                     ? `Share updates, event announcements, or achievements for ${selectedClub.name}...`
-                    : "What's happening on campus? Share projects, ask seniors, or announce events..."
+                    : "What’s on your mind?"
                 }
-                rows={3}
+                rows={2}
                 maxLength={1000}
-                className="w-full resize-none border-0 bg-transparent p-0 text-sm text-slate-900 placeholder-slate-400 focus:ring-0 focus:outline-none dark:text-white dark:placeholder-slate-500"
+                className="w-full resize-none border-0 bg-transparent p-0 text-sm text-slate-900 placeholder-slate-400 focus:ring-0 focus:outline-none"
               />
 
-              {/* Quick Topic Tags Helper - Interactive Toggles */}
-              <div className="mt-2.5 pt-2 border-t border-slate-200/60 dark:border-slate-800">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1">
-                    <Tag className="h-3 w-3" />
-                    <span>Topics:</span>
-                  </span>
+              <div className="border-t border-slate-200">
+                <div className="suggest-tags items-center gap-1.5 flex-wrap py-2">
+
                   {POPULAR_TAGS.map((tag) => {
                     const active = isTagActive(tag);
                     return (
                       <button
                         key={tag}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => handleTagToggle(tag)}
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition cursor-pointer select-none ${
                           active
                             ? "bg-blue-600 text-white shadow-xs font-semibold"
-                            : "bg-slate-200/70 text-slate-700 hover:bg-slate-300/80 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                            : "bg-slate-200/70 text-slate-700 hover:bg-slate-300/80   "
                         }`}
                       >
                         {active && <Check className="h-3 w-3" />}
@@ -445,8 +420,8 @@ export function CreatePostBox({
 
                 {/* Validation Notice: Post cannot consist solely of hashtags */}
                 {isInvalidHashtagOnly && (
-                  <div className="mt-2 flex items-center gap-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 px-2.5 py-1 text-[11px] text-amber-700 dark:text-amber-300 animate-in fade-in duration-150">
-                    <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <div className="mt-2 flex items-center gap-1.5 rounded-xl bg-amber-50 border border-amber-200 px-2.5 py-1 text-[11px] text-amber-700 animate-in fade-in duration-150">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
                     <span>
                       Please add a message, question, or media — posts cannot consist only of hashtags.
                     </span>
@@ -461,7 +436,7 @@ export function CreatePostBox({
                 {previews.map((src, idx) => (
                   <div
                     key={idx}
-                    className="relative aspect-square rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800"
+                    className="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100"
                   >
                     <Image
                       src={src}
@@ -482,14 +457,14 @@ export function CreatePostBox({
             )}
 
             {error && (
-              <div className="mt-2.5 flex items-center gap-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 p-2 text-xs text-rose-600 dark:text-rose-400">
+              <div className="mt-2.5 flex items-center gap-1.5 rounded-xl bg-rose-50 border border-rose-200 p-2 text-xs text-rose-600">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             {/* Action Bar */}
-            <div className="mt-3 flex items-center justify-between pt-1">
+            <div className="mt-2 flex flex-wrap gap-2 items-center justify-between">
               <div className="flex items-center gap-2">
                 <input
                   type="file"
@@ -503,21 +478,21 @@ export function CreatePostBox({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={files.length >= 5 || isSubmitting}
-                  className="flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition disabled:opacity-40"
+                  className="flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 px-2 py-1.5 text-sm font-semibold text-slate-700 transition disabled:opacity-40"
                 >
-                  <ImageIcon className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <span>Media ({files.length}/5)</span>
+                  <ImageIcon className="h-4 w-4 text-blue-600" />
+                  <span>{files.length ? "Media (" + files.length + "/5)" : "Media"}</span>
                 </button>
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="text-[11px] text-slate-400">
+                <span className="text-xs text-slate-500 max-sm:hidden">
                   {content.length}/1000
                 </span>
                 <button
                   type="submit"
                   disabled={isPostEmpty || isInvalidHashtagOnly || isSubmitting}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 hover:bg-blue-700 px-6 py-2 text-xs font-bold text-white shadow-xs disabled:opacity-40 disabled:cursor-not-allowed transition"
+                  className="press"
                 >
                   {isSubmitting ? (
                     <>
@@ -525,10 +500,7 @@ export function CreatePostBox({
                       <span>Posting...</span>
                     </>
                   ) : (
-                    <>
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span>Post</span>
-                    </>
+                    "Post"
                   )}
                 </button>
               </div>
