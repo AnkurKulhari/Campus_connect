@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useEffect, useState, Suspense } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { api } from "@/lib/api";
 import {
   Compass,
   Landmark,
@@ -15,49 +14,10 @@ import {
 } from "lucide-react";
 
 function MobileBottomNavInner() {
-  const { user } = useAuth();
+  const { user, unreadMsgs, unreadNotifs } = useAuth();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [unreadMsgs, setUnreadMsgs] = useState<number>(0);
-  const [unreadNotifs, setUnreadNotifs] = useState<number>(0);
-
-  // Poll unread counts for messages and notifications
-  useEffect(() => {
-    if (!user) return;
-
-    let isMounted = true;
-    const fetchCounts = async () => {
-      try {
-        const [msgRes, notifRes] = await Promise.allSettled([
-          api.messages.getUnreadCount(),
-          api.notifications.getUnreadCount(),
-        ]);
-
-        if (!isMounted) return;
-
-        if (msgRes.status === "fulfilled") {
-          setUnreadMsgs(msgRes.value.unread_count || 0);
-        }
-        if (notifRes.status === "fulfilled") {
-          setUnreadNotifs(notifRes.value.unread_count || 0);
-        }
-      } catch {
-        // Silently catch in polling loop
-      }
-    };
-
-    fetchCounts();
-    window.addEventListener("campusconnect-unread-update", fetchCounts);
-    const interval = setInterval(fetchCounts, 45000);
-    return () => {
-      isMounted = false;
-      window.removeEventListener("campusconnect-unread-update", fetchCounts);
-      clearInterval(interval);
-    };
-  }, [user, pathname]);
-
-  // If user is not logged in, do not render bottom nav
   if (!user) return null;
 
   // If user is on an active chat window on mobile (/messages with id or user param),

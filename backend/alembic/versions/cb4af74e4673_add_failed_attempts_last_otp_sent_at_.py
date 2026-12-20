@@ -32,8 +32,8 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_password_reset_requests_college_email'), 'password_reset_requests', ['college_email'], unique=False)
-    op.add_column('pending_registration', sa.Column('failed_attempts', sa.Integer(), nullable=False))
-    op.add_column('pending_registration', sa.Column('last_otp_sent_at', sa.DateTime(timezone=True), nullable=False))
+    op.add_column('pending_registration', sa.Column('failed_attempts', sa.Integer(), nullable=False, server_default='0'))
+    op.add_column('pending_registration', sa.Column('last_otp_sent_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()))
     # ### end Alembic commands ###
 
 

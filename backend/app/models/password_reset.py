@@ -8,8 +8,8 @@ class PasswordResetRequest(Base):
     __tablename__ = "password_reset_requests"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    college_email: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
-    otp: Mapped[str] = mapped_column(String(6), nullable=False)
+    college_email: Mapped[str] = mapped_column(String(100), nullable=False, index=True, unique=True)
+    otp: Mapped[str] = mapped_column(String(64), nullable=False)
     otp_expires_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(UTC) + timedelta(minutes=10)

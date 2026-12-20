@@ -1,6 +1,7 @@
 import re
-import os
-import tempfile
+import io
+from threading import Lock
+from PIL import Image
 from fastapi import HTTPException
 
 # Comprehensive dictionary of abusive, vulgar, and cuss words in Hindi/Hinglish
@@ -18,7 +19,7 @@ HINDI_EXPLICIT_WORDS = {
     "madarchod", "madarchodh", "maderchod", "madarxhod", "madrchod", "madarchodo",
     "behenchod", "bhenchod", "bhenchodd", "behanchod", "bhenchodon", "bhenkelode", "bhenkeloda",
     "harami", "haraami", "harramzada", "haramzada", "haramzade", "haramkhor",
-    "kameena", "kamina", "kamine", "kameene", "kamini",
+    "kameena", "kamina", "kamine", "kameene",
     "kutta", "kutti", "kutiya", "kutte", "kutto",
     "suar", "bhadva", "bhadwa", "bhadwe", "hijra", "hijda", "chhakka",
     "saala", "saale",
@@ -35,7 +36,7 @@ ENGLISH_EXPLICIT_WORDS = {
     "porn", "porno", "pornography", "xxx", "nsfw", "hentai", "nude", "nudes",
     "nudity", "naked", "sex", "sexy", "boobs", "tits", "vagina", "penis",
     "cock", "dick", "pussy", "asshole", "blowjob", "handjob", "cum", "masturbate",
-    "masturbation", "erotic", "stripper", "hardcore", "milf", "dildo", "slut",
+    "masturbation", "erotic", "stripper", "milf", "dildo", "slut",
     "whore", "escort", "onlyfans", "leakeds", "camgirl", "incest",
 
     # Swearing, profanity & curses
@@ -55,7 +56,7 @@ ALL_EXPLICIT_WORDS = HINDI_EXPLICIT_WORDS | ENGLISH_EXPLICIT_WORDS
 
 # Unambiguous stems that should be detected even inside concatenated usernames or handles
 UNAMBIGUOUS_STEMS = [
-    "chut", "choot", "raand", "randi", "bhosd", "madarchod", "behenchod", "bhenchod",
+    "chutka", "chootka", "raand", "bhosd", "madarchod", "behenchod", "bhenchod",
     "lauda", "lowde", "lawde", "gaandu", "gandfat", "chutiya",
     "motherfuck", "asshole", "cocksuck", "dickhead", "cunt", "nigger", "faggot",
 ]
@@ -68,6 +69,7 @@ LEET_MAP = str.maketrans({
 
 # Lazy-loaded NudeNet detector
 _nude_detector = None
+_detector_lock = Lock()
 
 EXPLICIT_IMAGE_CLASSES = {
     "FEMALE_GENITALIA_EXPOSED",
@@ -81,12 +83,13 @@ EXPLICIT_IMAGE_CLASSES = {
 def get_nude_detector():
     """Lazy loads NudeNet YOLOv8 ONNX model once."""
     global _nude_detector
-    if _nude_detector is None:
-        try:
-            from nudenet import NudeDetector
-            _nude_detector = NudeDetector()
-        except Exception:
-            _nude_detector = False
+    with _detector_lock:
+        if _nude_detector is None:
+            try:
+                from nudenet import NudeDetector
+                _nude_detector = NudeDetector()
+            except Exception as exc:
+                raise HTTPException(503, "Image checks unavailable. Try again later.") from exc
     return _nude_detector
 
 
@@ -157,34 +160,30 @@ def is_explicit_image(image_bytes: bytes, threshold: float = 0.40) -> tuple[bool
     Runs local ONNX visual model to detect 18+ explicit nudity in image bytes.
     Returns (is_explicit, detected_class, confidence_score).
     """
-    if not image_bytes:
-        return False, None, None
-
-    detector = get_nude_detector()
-    if not detector:
-        return False, None, None
-
-    with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as temp_file:
-        temp_file.write(image_bytes)
-        temp_file.flush()
-        temp_path = temp_file.name
+    import numpy as np
+    from PIL import ImageSequence
 
     try:
-        detections = detector.detect(temp_path)
-        for item in detections:
-            cls = item.get("class")
-            score = float(item.get("score", 0.0))
-            if cls in EXPLICIT_IMAGE_CLASSES and score >= threshold:
-                return True, cls, score
-        return False, None, None
-    except Exception:
-        return False, None, None
-    finally:
-        if os.path.exists(temp_path):
-            try:
-                os.remove(temp_path)
-            except OSError:
-                pass
+        with Image.open(io.BytesIO(image_bytes)) as image:
+            if image.format not in {"JPEG", "PNG", "WEBP", "GIF"}:
+                raise HTTPException(400, "Choose a JPEG, PNG, WEBP or GIF image.")
+            detector = get_nude_detector()
+            for index, frame in enumerate(ImageSequence.Iterator(image), start=1):
+                if index * frame.width * frame.height > 25_000_000 or index > 100:
+                    raise HTTPException(400, "Choose a smaller image or shorter animation.")
+                pixels = np.asarray(frame.convert("RGB"))[:, :, ::-1]
+                try:
+                    detections = detector.detect(pixels)
+                except Exception as exc:
+                    raise HTTPException(503, "Image checks unavailable. Try again later.") from exc
+                for item in detections:
+                    cls = item.get("class")
+                    score = float(item.get("score", 0.0))
+                    if cls in EXPLICIT_IMAGE_CLASSES and score >= threshold:
+                        return True, cls, score
+    except (ValueError, OSError, Image.DecompressionBombError) as exc:
+        raise HTTPException(400, "Cannot read this image. Choose a valid photo.") from exc
+    return False, None, None
 
 
 def assert_safe_image(image_bytes: bytes, filename: str = "Image") -> None:

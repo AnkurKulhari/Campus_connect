@@ -26,13 +26,13 @@ def toggle_follow(username: str, current_user: User, db: Session) -> dict:
     if existing_follow:
         # Unfollow
         db.delete(existing_follow)
-        db.commit()
         delete_notification(
             recipient_id=target_user.id,
             sender_id=current_user.id,
             type="follow",
             db=db,
         )
+        db.commit()
         is_following = False
         message = f"Unfollowed @{target_user.username}."
     else:
@@ -40,7 +40,7 @@ def toggle_follow(username: str, current_user: User, db: Session) -> dict:
         new_follow = Follow(follower_id=current_user.id, following_id=target_user.id)
         db.add(new_follow)
         try:
-            db.commit()
+            db.flush()
         except IntegrityError:
             db.rollback()
             is_following = True
@@ -51,6 +51,7 @@ def toggle_follow(username: str, current_user: User, db: Session) -> dict:
                 type="follow",
                 db=db,
             )
+            db.commit()
             is_following = True
         message = f"Now following @{target_user.username}."
 
@@ -86,15 +87,16 @@ def get_followers(username: str, page: int, page_size: int, current_user_id: int
     ).all()
 
     # Get set of IDs that the current user is following
+    page_ids = [u.id for u in followers]
     my_following_ids = set(
         db.scalars(
-            select(Follow.following_id).where(Follow.follower_id == current_user_id)
+            select(Follow.following_id).where(Follow.follower_id == current_user_id, Follow.following_id.in_(page_ids))
         ).all()
     )
     # Get set of IDs that follow the current user
     my_follower_ids = set(
         db.scalars(
-            select(Follow.follower_id).where(Follow.following_id == current_user_id)
+            select(Follow.follower_id).where(Follow.following_id == current_user_id, Follow.follower_id.in_(page_ids))
         ).all()
     )
 
@@ -141,14 +143,15 @@ def get_following(username: str, page: int, page_size: int, current_user_id: int
         .limit(page_size)
     ).all()
 
+    page_ids = [u.id for u in following_users]
     my_following_ids = set(
         db.scalars(
-            select(Follow.following_id).where(Follow.follower_id == current_user_id)
+            select(Follow.following_id).where(Follow.follower_id == current_user_id, Follow.following_id.in_(page_ids))
         ).all()
     )
     my_follower_ids = set(
         db.scalars(
-            select(Follow.follower_id).where(Follow.following_id == current_user_id)
+            select(Follow.follower_id).where(Follow.following_id == current_user_id, Follow.follower_id.in_(page_ids))
         ).all()
     )
 
@@ -203,18 +206,8 @@ def remove_follower(follower_username: str, current_user: User, db: Session) -> 
         )
 
     db.delete(follow_record)
+    delete_notification(recipient_id=current_user.id, sender_id=follower_user.id, type="follow", db=db)
     db.commit()
-
-    # Clean up follow notification if pending
-    try:
-        delete_notification(
-            recipient_id=current_user.id,
-            sender_id=follower_user.id,
-            type="follow",
-            db=db,
-        )
-    except Exception:
-        pass
 
     followers_count = db.scalar(
         select(func.count(Follow.id)).where(Follow.following_id == current_user.id)

@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, Suspense } from "react";
+import { useState, useEffect, useCallback, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
-import { api } from "@/lib/api";
+import { api, safeLink } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { UserProfile } from "@/types";
 import {
@@ -18,7 +18,6 @@ import {
   Users,
 } from "lucide-react";
 import { LinkedinIcon } from "@/components/icons/LinkedinIcon";
-import { AuthGuard } from "@/components/AuthGuard";
 
 const BRANCH_OPTIONS = [
   "All",
@@ -267,9 +266,9 @@ function SearchContent() {
 
               {/* Action Buttons */}
               <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                {item.linkedin_url && (
+                {safeLink(item.linkedin_url, "linkedin.com") && (
                   <a
-                    href={item.linkedin_url}
+                    href={safeLink(item.linkedin_url, "linkedin.com")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#0077b5]/10 py-1.5 text-xs font-semibold text-[#0077b5] dark:bg-[#0077b5]/20 dark:text-blue-300 hover:bg-[#0077b5] hover:text-white transition"
@@ -345,7 +344,7 @@ function SearchContent() {
 
 export default function SearchPage() {
   return (
-    <AuthGuard>
+    <>
       <Suspense
         fallback={
           <div className="flex h-96 items-center justify-center">
@@ -355,6 +354,6 @@ export default function SearchPage() {
       >
         <SearchContent />
       </Suspense>
-    </AuthGuard>
+    </>
   );
 }

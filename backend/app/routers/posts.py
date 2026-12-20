@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, UploadFile, File, Form, BackgroundTasks, Query
 from sqlalchemy.orm import Session
 from typing import Annotated
+from uuid import UUID
 
 from app.database.session import get_db
 from app.auth.jwt import get_current_user
@@ -22,7 +23,8 @@ router = APIRouter(prefix="/posts", tags=["Posts"])
 @router.post("", response_model=PostResponse, status_code=201)
 @router.post("/", response_model=PostResponse, status_code=201)
 def create(
-    content: Annotated[str | None, Form()] = None,
+    content: Annotated[str | None, Form(max_length=1000)] = None,
+    submission_id: Annotated[UUID | None, Form()] = None,
     club_id: Annotated[int | None, Form()] = None,
     files: Annotated[list[UploadFile], File()] = [],
     current_user: User = Depends(get_current_user),
@@ -30,7 +32,8 @@ def create(
 ):
     """Create a new post. Accepts optional text content, optional club_id, and up to 5 media files."""
     post_data = PostCreate(content=content)
-    return create_post(post_data, files, current_user, db, club_id=club_id)
+    return create_post(post_data, files, current_user, db, club_id=club_id,
+                       submission_id=str(submission_id) if submission_id else None)
 
 
 @router.get("/feed", response_model=PaginatedPostsResponse)

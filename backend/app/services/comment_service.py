@@ -23,7 +23,7 @@ def _get_comment_or_404(comment_id: int, db: Session) -> Comment:
 
 
 def create_comment(post_id: int, comment_data: CommentCreate, current_user: User, db: Session) -> Comment:
-    post = db.scalar(select(Post).options(selectinload(Post.club)).where(Post.id == post_id))
+    post = db.scalar(select(Post).options(selectinload(Post.club)).where(Post.id == post_id, Post.is_hidden.is_(False)))
     if not post:
         raise HTTPException(status_code=404, detail="Post not found.")
 
@@ -35,7 +35,7 @@ def create_comment(post_id: int, comment_data: CommentCreate, current_user: User
         content=comment_data.content,
     )
     db.add(comment)
-    db.commit()
+    db.flush()
 
     custom_msg = (
         f"@{current_user.username} commented on {post.club.name}'s post: \"{comment.content[:35]}...\""
@@ -51,12 +51,12 @@ def create_comment(post_id: int, comment_data: CommentCreate, current_user: User
         message=custom_msg,
         db=db,
     )
-
+    db.commit()
     return _get_comment_or_404(comment.id, db)
 
 
 def get_comments(post_id: int, page: int, page_size: int, db: Session) -> dict:
-    post = db.scalar(select(Post).where(Post.id == post_id))
+    post = db.scalar(select(Post).where(Post.id == post_id, Post.is_hidden.is_(False)))
     if not post:
         raise HTTPException(status_code=404, detail="Post not found.")
 

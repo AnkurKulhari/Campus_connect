@@ -4,6 +4,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { Navbar } from "@/components/Navbar";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { CampusWall } from "@/components/AuthGuard";
 import { ClientOnly } from "@/components/ClientOnly";
 
 export const metadata: Metadata = {
@@ -34,33 +35,6 @@ export default function RootLayout({
                   document.documentElement.classList.add('dark');
                 }
 
-                const origError = console.error;
-                console.error = function(...args) {
-                  const str = args.map(function(a) {
-                    return typeof a === 'string' ? a : (a && a.message) || '';
-                  }).join(' ');
-                  if (
-                    str.includes('bis_skin_checked') ||
-                    str.includes('bis_register') ||
-                    str.includes('__processed_') ||
-                    (str.includes("didn't match the client properties") && (str.includes('bis_') || str.includes('__processed_')))
-                  ) {
-                    return;
-                  }
-                  return origError.apply(console, args);
-                };
-
-                try {
-                  const observer = new MutationObserver(function(mutations) {
-                    for (var i = 0; i < mutations.length; i++) {
-                      var m = mutations[i];
-                      if (m.type === 'attributes' && m.attributeName && (m.attributeName === 'bis_skin_checked' || m.attributeName.indexOf('__processed_') === 0 || m.attributeName === 'bis_register')) {
-                        m.target.removeAttribute(m.attributeName);
-                      }
-                    }
-                  });
-                  observer.observe(document.documentElement, { attributes: true, subtree: true });
-                } catch (e) {}
               })();
             `,
           }}
@@ -71,13 +45,13 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <AuthProvider>
-          <ThemeProvider>
-            <ClientOnly>
+          <ClientOnly>
+            <ThemeProvider>
               <Navbar />
-              <main className="flex-1 pb-16 lg:pb-0">{children}</main>
+              <main className="flex-1 pb-16 lg:pb-0"><CampusWall>{children}</CampusWall></main>
               <MobileBottomNav />
-            </ClientOnly>
-          </ThemeProvider>
+            </ThemeProvider>
+          </ClientOnly>
         </AuthProvider>
       </body>
     </html>

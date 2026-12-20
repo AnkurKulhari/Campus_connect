@@ -5,14 +5,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { AuthGuard } from "@/components/AuthGuard";
 import { api, ApiError } from "@/lib/api";
 import { checkImageSafety } from "@/lib/nsfw";
 import { ImageCropModal } from "@/components/ImageCropModal";
 import {
   Landmark,
   ShieldAlert,
-  ShieldCheck,
   ArrowLeft,
   Loader2,
   AlertCircle,
@@ -267,7 +265,7 @@ export default function RegisterClubPage() {
   };
 
   return (
-    <AuthGuard>
+    <>
       <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F19] py-8 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl">
           {/* Top navigation link */}
@@ -507,7 +505,7 @@ export default function RegisterClubPage() {
                   {logoPreview ? (
                     <div className="relative flex items-center gap-3.5 rounded-xl border border-slate-200 dark:border-slate-700 p-3 bg-slate-50/80 dark:bg-slate-900/40">
                       <div className="relative h-14 w-14 shrink-0 rounded-xl overflow-hidden ring-1 ring-black/10 dark:ring-white/10 bg-slate-200 dark:bg-slate-800">
-                        <img
+                        <Image fill unoptimized
                           src={logoPreview}
                           alt="Logo Preview"
                           className="h-full w-full object-cover"
@@ -586,7 +584,7 @@ export default function RegisterClubPage() {
                   {bannerPreview ? (
                     <div className="relative flex items-center gap-3.5 rounded-xl border border-slate-200 dark:border-slate-700 p-3 bg-slate-50/80 dark:bg-slate-900/40">
                       <div className="relative h-14 w-20 shrink-0 rounded-xl overflow-hidden ring-1 ring-black/10 dark:ring-white/10 bg-slate-200 dark:bg-slate-800">
-                        <img
+                        <Image fill unoptimized
                           src={bannerPreview}
                           alt="Banner Preview"
                           className="h-full w-full object-cover"
@@ -793,6 +791,6 @@ export default function RegisterClubPage() {
           onCropDone={handleCropDone}
         />
       </div>
-    </AuthGuard>
+    </>
   );
 }

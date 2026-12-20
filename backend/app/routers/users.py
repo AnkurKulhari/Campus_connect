@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, Query, UploadFile, File, HTTPException
+from fastapi import APIRouter, Depends, Query, UploadFile, File
 from sqlalchemy.orm import Session
 
 from app.schemas.user import (
-    UserProfileResponse, UserProfileUpdate,
+    UserProfileResponse, UserProfileUpdate, SelfProfile,
     PaginatedAlumniResponse, PaginatedUserSearchResponse
 )
 from app.schemas.follow import (
@@ -23,12 +23,11 @@ from app.services.follow_service import (
 )
 from app.auth.jwt import get_current_user
 from app.database.session import get_db
-from app.utils.cloudinary import upload_media, ALLOWED_IMAGE_TYPES
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
 
-@router.get("/me", response_model=UserProfileResponse)
+@router.get("/me", response_model=SelfProfile)
 def get_current_user_profile(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -36,7 +35,7 @@ def get_current_user_profile(
     return get_my_profile(current_user, db)
 
 
-@router.patch("/me", response_model=UserProfileResponse)
+@router.patch("/me", response_model=SelfProfile)
 def update_current_user_profile(
     profile_data: UserProfileUpdate,
     current_user: User = Depends(get_current_user),
@@ -45,7 +44,7 @@ def update_current_user_profile(
     return update_my_profile(current_user, profile_data, db)
 
 
-@router.post("/me/avatar", response_model=UserProfileResponse)
+@router.post("/me/avatar", response_model=SelfProfile)
 def upload_profile_picture(
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_user),
@@ -55,33 +54,13 @@ def upload_profile_picture(
     return update_avatar(file, current_user, db)
 
 
-@router.delete("/me/avatar", response_model=UserProfileResponse)
+@router.delete("/me/avatar", response_model=SelfProfile)
 def delete_profile_picture(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     """Remove current user's profile picture and revert to default initials."""
     return remove_avatar(current_user, db)
-
-
-@router.post("/me/id-card", response_model=UserProfileResponse)
-def upload_id_card(
-    file: UploadFile = File(...),
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-):
-    """Upload college ID card for verification."""
-    if file.content_type not in ALLOWED_IMAGE_TYPES:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Invalid image type '{file.content_type}'. Must be JPEG, PNG, WEBP, or GIF."
-        )
-
-    uploaded = upload_media(file, folder="campusconnect/id_cards")
-    current_user.id_card_url = uploaded["url"]
-    db.commit()
-    db.refresh(current_user)
-    return get_my_profile(current_user, db)
 
 
 @router.get("/alumni/circle", response_model=PaginatedAlumniResponse)
@@ -121,7 +100,7 @@ def get_suggestions(
     return get_suggested_users(current_user.id, limit, db)
 
 
-@router.get("/{username}", response_model=UserProfileResponse)
+@router.get("/{username}", response_model=SelfProfile | UserProfileResponse)
 def get_public_profile(
     username: str,
     current_user: User = Depends(get_current_user),

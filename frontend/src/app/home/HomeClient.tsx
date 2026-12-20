@@ -1,25 +1,21 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, Suspense } from "react";
+import { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
-import { Post, PaginatedPosts, UserProfile, TrendingTopic } from "@/types";
+import { Post, UserProfile, TrendingTopic } from "@/types";
 import { api } from "@/lib/api";
 import { PostCard } from "@/components/PostCard";
 import { CreatePostBox } from "@/components/CreatePostBox";
 import { TrendingTopicsCard } from "@/components/TrendingTopicsCard";
-import { AuthGuard } from "@/components/AuthGuard";
 import {
-  Globe,
-  Users,
   Loader2,
   Sparkles,
   School,
   ShieldCheck,
-  TrendingUp,
   Tag,
   X,
   GraduationCap,
@@ -28,9 +24,7 @@ import {
   Bell,
   Search,
   UserPlus,
-  UserCheck,
   Flame,
-  ArrowRight,
   Compass,
   User as UserIcon,
   Sun,
@@ -51,7 +45,7 @@ function HomeFeedContent() {
   const searchParams = useSearchParams();
   const tagParam = searchParams.get("tag");
 
-  const { user } = useAuth();
+  const { user, unreadMsgs, unreadNotifs } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<"campus" | "following">("campus");
   const [selectedPill, setSelectedPill] = useState("all");
@@ -62,41 +56,30 @@ function HomeFeedContent() {
   const [page, setPage] = useState(1);
   const [hasNext, setHasNext] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [unreadNotifs, setUnreadNotifs] = useState(0);
-  const [unreadMsgs, setUnreadMsgs] = useState(0);
-
-  // Fetch feed
-  const fetchPosts = useCallback(
-    async (tab: "campus" | "following", pageNum = 1, append = false, currentTag?: string | null) => {
-      if (pageNum === 1) setLoading(true);
-      else setLoadingMore(true);
-
-      try {
-        const data: PaginatedPosts =
-          tab === "following" && user
-            ? await api.posts.getFollowingFeed(pageNum, 15)
-            : await api.posts.getFeed(pageNum, 15, currentTag || undefined);
-
-        if (append) {
-          setPosts((prev) => [...prev, ...data.posts]);
-        } else {
-          setPosts(data.posts);
-        }
-        setHasNext(data.has_next);
-        setPage(pageNum);
-      } catch {
-        // Silently catch
-      } finally {
+  const feedRequest = useRef(0);
+  const fetchPosts = useCallback((pageNum: number) => {
+    const request = ++feedRequest.current;
+    const feed = activeTab === "following"
+      ? api.posts.getFollowingFeed(pageNum, 15)
+      : api.posts.getFeed(pageNum, 15, tagParam || undefined);
+    feed.then((data) => {
+      if (request !== feedRequest.current) return;
+      setPosts((prev) => pageNum === 1 ? data.posts : [...prev, ...data.posts]);
+      setHasNext(data.has_next);
+      setPage(pageNum);
+    }).catch((error) => {
+      console.warn("Feed unavailable", error);
+    }).finally(() => {
+      if (request === feedRequest.current) {
         setLoading(false);
         setLoadingMore(false);
       }
-    },
-    [user]
-  );
+    });
+  }, [activeTab, tagParam]);
 
   useEffect(() => {
-    fetchPosts(activeTab, 1, false, tagParam);
-  }, [activeTab, tagParam, fetchPosts]);
+    fetchPosts(1);
+  }, [fetchPosts]);
 
   // Fetch Suggested Students & Alumni and Trending Topics for Sidebar & Mobile Discovery
   useEffect(() => {
@@ -110,8 +93,8 @@ function HomeFeedContent() {
         if (!isMounted) return;
         if (suggestRes.status === "fulfilled") setSuggestions(suggestRes.value || []);
         if (trendingRes.status === "fulfilled") setTrendingTopics(trendingRes.value || []);
-      } catch {
-        // Silently catch
+      } catch (error) {
+        console.warn("HomeClient operation failed", error);
       }
     };
     loadSidebarsData();
@@ -120,28 +103,8 @@ function HomeFeedContent() {
     };
   }, [user]);
 
-  // Fetch unread notification and message counts for Sidebar Badges
-  useEffect(() => {
-    if (!user) return;
-    const fetchBadges = async () => {
-      try {
-        const [notifRes, msgRes] = await Promise.all([
-          api.notifications.getUnreadCount(),
-          api.messages.getUnreadCount(),
-        ]);
-        setUnreadNotifs(notifRes.unread_count);
-        setUnreadMsgs(msgRes.unread_count);
-      } catch {
-        // Silently catch
-      }
-    };
-    fetchBadges();
-    const interval = setInterval(fetchBadges, 45000);
-    return () => clearInterval(interval);
-  }, [user]);
-
   const handlePostCreated = (newPost: Post) => {
-    setPosts((prev) => [newPost, ...prev]);
+    setPosts((prev) => [newPost, ...prev.filter((p) => p.id !== newPost.id)]);
   };
 
   const handlePostDeleted = (postId: number) => {
@@ -582,7 +545,10 @@ function HomeFeedContent() {
               {hasNext && (
                 <div className="text-center pt-2">
                   <button
-                    onClick={() => fetchPosts(activeTab, page + 1, true, tagParam)}
+                    onClick={() => {
+                      setLoadingMore(true);
+                      fetchPosts(page + 1);
+                    }}
                     disabled={loadingMore}
                     className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-6 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-[#131B2E] dark:text-slate-200 dark:hover:bg-slate-800 transition shadow-xs disabled:opacity-50"
                   >
@@ -715,7 +681,7 @@ function HomeFeedContent() {
 
 export default function HomeClient() {
   return (
-    <AuthGuard>
+    <>
       <Suspense
         fallback={
           <div className="flex justify-center py-20 text-slate-400">
@@ -725,6 +691,6 @@ export default function HomeClient() {
       >
         <HomeFeedContent />
       </Suspense>
-    </AuthGuard>
+    </>
   );
 }

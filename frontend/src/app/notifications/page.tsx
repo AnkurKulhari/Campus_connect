@@ -1,13 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
-import { Notification, PaginatedNotifications } from "@/types";
+import { Notification } from "@/types";
 import { api } from "@/lib/api";
-import { AuthGuard } from "@/components/AuthGuard";
 import {
   isNotificationSupported,
   getNotificationPermission,
@@ -29,36 +26,22 @@ import {
 type NotifFilter = "all" | "interactions" | "follows";
 
 export default function NotificationsPage() {
-  const { user } = useAuth();
   const router = useRouter();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [markingAll, setMarkingAll] = useState(false);
   const [clearingAll, setClearingAll] = useState(false);
   const [filter, setFilter] = useState<NotifFilter>("all");
-  const [showPermBanner, setShowPermBanner] = useState(false);
+  const [showPermBanner, setShowPermBanner] = useState(
+    () => isNotificationSupported() && getNotificationPermission() === "default"
+  );
 
   useEffect(() => {
-    if (isNotificationSupported() && getNotificationPermission() === "default") {
-      setShowPermBanner(true);
-    }
+    api.notifications.list(1, 50)
+      .then((data) => setNotifications(data.notifications))
+      .catch((err) => console.warn("Notifications unavailable", err))
+      .finally(() => setLoading(false));
   }, []);
-
-  const fetchNotifications = useCallback(async () => {
-    try {
-      const data: PaginatedNotifications = await api.notifications.list(1, 50);
-      setNotifications(data.notifications);
-    } catch {
-      //
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!user) return;
-    fetchNotifications();
-  }, [user, fetchNotifications]);
 
   const handleMarkAsRead = async (id: number) => {
     try {
@@ -69,8 +52,8 @@ export default function NotificationsPage() {
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("campusconnect-unread-update"));
       }
-    } catch {
-      //
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Cannot update notifications. Retry shortly.");
     }
   };
 
@@ -93,8 +76,8 @@ export default function NotificationsPage() {
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("campusconnect-unread-update"));
       }
-    } catch {
-      //
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Cannot update notifications. Retry shortly.");
     }
   };
 
@@ -106,8 +89,8 @@ export default function NotificationsPage() {
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("campusconnect-unread-update"));
       }
-    } catch {
-      //
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Cannot update notifications. Retry shortly.");
     } finally {
       setMarkingAll(false);
     }
@@ -122,8 +105,8 @@ export default function NotificationsPage() {
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("campusconnect-unread-update"));
       }
-    } catch {
-      //
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Cannot update notifications. Retry shortly.");
     } finally {
       setClearingAll(false);
     }
@@ -136,23 +119,6 @@ export default function NotificationsPage() {
     }
   };
 
-  if (!user) {
-    return (
-      <div className="mx-auto max-w-md py-24 text-center">
-        <Bell className="mx-auto h-12 w-12 text-slate-400" />
-        <h2 className="mt-4 text-base font-bold text-slate-900 dark:text-white">
-          Sign In to View Notifications
-        </h2>
-        <Link
-          href="/login"
-          className="mt-4 inline-block rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700"
-        >
-          Sign In
-        </Link>
-      </div>
-    );
-  }
-
   const unreadExist = notifications.some((n) => !n.is_read);
 
   const filteredNotifications = notifications.filter((n) => {
@@ -162,7 +128,7 @@ export default function NotificationsPage() {
   });
 
   return (
-    <AuthGuard>
+    <>
       <div className="mx-auto max-w-2xl px-4 sm:px-6 py-6 sm:py-8 pb-24 lg:pb-8">
         {/* Browser Notifications Opt-In Banner */}
         {showPermBanner && (
@@ -408,6 +374,6 @@ export default function NotificationsPage() {
           </div>
         )}
       </div>
-    </AuthGuard>
+    </>
   );
 }

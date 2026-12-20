@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, use } from "react";
+import { useState, useEffect, useCallback, use } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,7 +13,6 @@ import { ConfirmModal } from "@/components/ConfirmModal";
 import { ReportModal } from "@/components/ReportModal";
 import { PostMediaCarousel } from "@/components/PostMediaCarousel";
 import { TrendingTopicsCard } from "@/components/TrendingTopicsCard";
-import { AuthGuard } from "@/components/AuthGuard";
 import { ShareModal } from "@/components/ShareModal";
 import { formatTwitterTimestamp } from "@/lib/date";
 import { useTheme } from "@/context/ThemeContext";
@@ -33,7 +32,6 @@ import {
   Search,
   School,
   ShieldCheck,
-  Flame,
   UserPlus,
   UserCheck,
   User as UserIcon,
@@ -66,7 +64,6 @@ export default function PostDetailPage({
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
 
   const handleCommentCountChange = useCallback((count: number) => {
@@ -86,8 +83,8 @@ export default function PostDetailPage({
         try {
           const profileData = await api.users.getProfile(data.author.username);
           setAuthorProfile(profileData);
-        } catch {
-          // Author profile load failure is non-blocking
+        } catch (error) {
+          console.warn("page operation failed", error);
         }
       } catch (err: unknown) {
         setError(err instanceof Error ? err.message : "Failed to load post.");
@@ -179,16 +176,6 @@ export default function PostDetailPage({
     }
   };
 
-  const handleShare = async () => {
-    if (typeof window === "undefined") return;
-    const url = window.location.href;
-    if (navigator.clipboard) {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
-
   const handleBack = () => {
     if (typeof window !== "undefined" && window.history.length > 2) {
       router.back();
@@ -232,7 +219,7 @@ export default function PostDetailPage({
   });
 
   return (
-    <AuthGuard>
+    <>
       <div className="mx-auto max-w-7xl px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Sidebar: Campus Navigation */}
@@ -733,6 +720,6 @@ export default function PostDetailPage({
         post={post}
       />
       </div>
-    </AuthGuard>
+    </>
   );
 }

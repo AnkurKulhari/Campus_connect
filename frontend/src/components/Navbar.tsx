@@ -24,12 +24,10 @@ import { api } from "@/lib/api";
 import { MobileSidebarDrawer } from "./MobileSidebarDrawer";
 
 export function Navbar() {
-  const { user, logout } = useAuth();
+  const { user, logout, unreadMsgs: unreadMsgsCount, unreadNotifs: unreadCount } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
-  const [unreadCount, setUnreadCount] = useState<number>(0);
-  const [unreadMsgsCount, setUnreadMsgsCount] = useState<number>(0);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
 
   // Search state
@@ -39,39 +37,9 @@ export function Navbar() {
   const [isSearching, setIsSearching] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!user) return;
-
-    const fetchCounts = async () => {
-      try {
-        const [notifRes, msgRes] = await Promise.allSettled([
-          api.notifications.getUnreadCount(),
-          api.messages.getUnreadCount(),
-        ]);
-        if (notifRes.status === "fulfilled") {
-          setUnreadCount(notifRes.value.unread_count || 0);
-        }
-        if (msgRes.status === "fulfilled") {
-          setUnreadMsgsCount(msgRes.value.unread_count || 0);
-        }
-      } catch {
-        // Silently catch if not authorized
-      }
-    };
-
-    fetchCounts();
-    window.addEventListener("campusconnect-unread-update", fetchCounts);
-    const interval = setInterval(fetchCounts, 45000); // refresh every 45s
-    return () => {
-      window.removeEventListener("campusconnect-unread-update", fetchCounts);
-      clearInterval(interval);
-    };
-  }, [user]);
-
   // Live search preview
   useEffect(() => {
     if (!searchQuery.trim() || searchQuery.trim().length < 2) {
-      setSearchResults([]);
       return;
     }
 

@@ -15,7 +15,6 @@ export function PostMediaCarousel({ media }: PostMediaCarouselProps) {
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  if (!media || media.length === 0) return null;
   const total = media.length;
 
   // Track active slide accurately during scrolling / snapping
@@ -85,6 +84,8 @@ export function PostMediaCarousel({ media }: PostMediaCarouselProps) {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, [currentIndex]);
+
+  if (total === 0) return null;
 
   // Single media item display
   if (total === 1) {

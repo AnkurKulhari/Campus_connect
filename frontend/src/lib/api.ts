@@ -17,8 +17,17 @@ import {
   PaginatedClubs,
 } from "@/types";
 
-const RAW_API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-const API_BASE = RAW_API_BASE.replace(/\/+$/, "");
+export function safeLink(value?: string | null, domain?: string): string | undefined {
+  if (!value) return;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return;
+    if (domain && url.hostname !== domain && url.hostname !== "www." + domain) return;
+    return url.href;
+  } catch {
+    return undefined;
+  }
+}
 
 export class ApiError extends Error {
   status: number;
@@ -31,23 +40,10 @@ export class ApiError extends Error {
   }
 }
 
-export function getToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem("cc_token");
-}
-
-export function setToken(token: string): void {
-  if (typeof window !== "undefined") {
-    localStorage.setItem("cc_token", token);
-    document.cookie = `cc_token=${encodeURIComponent(token)}; path=/; max-age=2592000; SameSite=Lax`;
-  }
-}
-
 export function removeToken(): void {
-  if (typeof window !== "undefined") {
-    localStorage.removeItem("cc_token");
-    document.cookie = "cc_token=; path=/; max-age=0; SameSite=Lax";
-  }
+  // Retire both copies used by older clients. The server expires the HttpOnly cookie.
+  localStorage.removeItem("cc_token");
+  document.cookie = "cc_token=; path=/; max-age=0; SameSite=Lax";
 }
 
 async function fetchWithTimeout(
@@ -71,87 +67,17 @@ async function request<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
-  // If running on a deployed website (e.g. Vercel) but NEXT_PUBLIC_API_URL was not configured
-  if (
-    typeof window !== "undefined" &&
-    window.location.hostname !== "localhost" &&
-    window.location.hostname !== "127.0.0.1" &&
-    API_BASE.includes("localhost")
-  ) {
-    throw new ApiError(
-      0,
-      "Backend URL not configured: NEXT_PUBLIC_API_URL is missing in Vercel environment variables. Please add NEXT_PUBLIC_API_URL with your Railway backend URL (e.g. https://xxx.up.railway.app) in Vercel Settings -> Environment Variables and redeploy."
-    );
-  }
-
-  const token = getToken();
-  const headers = new Headers(options.headers || {});
-
-  if (token && !headers.has("Authorization")) {
-    headers.set("Authorization", `Bearer ${token}`);
-  }
-
-  // If body is NOT FormData, set JSON content type
-  if (!(options.body instanceof FormData) && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
-  }
-
-  // Normalize endpoint: strip trailing slash from pathname to prevent Vercel 308 redirects and Mixed Content issues
-  const [pathname, queryString] = endpoint.split("?");
-  const cleanPath = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
-  const normalizedEndpoint = queryString ? `${cleanPath}?${queryString}` : cleanPath;
-
-  // Detect environment: on Vercel, use same-origin /api/proxy as primary URL to bypass Indian mobile cellular ISP blocks on *.up.railway.app
-  const isVercelHost =
-    typeof window !== "undefined" &&
-    window.location.hostname.includes("vercel.app");
-
-  const primaryUrl = isVercelHost ? `/api/proxy${normalizedEndpoint}` : `${API_BASE}${normalizedEndpoint}`;
-  const secondaryUrl = isVercelHost ? `${API_BASE}${normalizedEndpoint}` : `/api/proxy${normalizedEndpoint}`;
-
-  // Allow generous 60-second window for media uploads (compressed photos / videos)
+  const headers = new Headers(options.headers);
+  headers.set("X-Campus-Client", "web");
   const isUpload = options.body instanceof FormData;
-  const timeoutMs = isUpload ? 60000 : 15000;
+  if (!isUpload && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
 
   let response: Response;
   try {
-    response = await fetchWithTimeout(
-      primaryUrl,
-      {
-        ...options,
-        headers,
-      },
-      timeoutMs
-    );
-  } catch (primaryErr: unknown) {
-    console.warn(
-      `[API Failover] Primary request to ${primaryUrl} failed/timed out. Retrying via secondary route ${secondaryUrl}...`,
-      primaryErr
-    );
-    try {
-      response = await fetchWithTimeout(
-        secondaryUrl,
-        {
-          ...options,
-          headers,
-        },
-        timeoutMs
-      );
-    } catch (secondaryErr: unknown) {
-      console.error(`[API Network Error] Both routes failed for ${endpoint}:`, secondaryErr);
-      const isAbort =
-        (primaryErr instanceof Error && primaryErr.name === "AbortError") ||
-        (secondaryErr instanceof Error && secondaryErr.name === "AbortError");
-      const msg = isAbort
-        ? "Connection timed out"
-        : primaryErr instanceof Error
-        ? primaryErr.message
-        : "Network request failed";
-      throw new ApiError(
-        0,
-        `Unable to reach backend (${msg}). Please verify your connection or try again in a few moments.`
-      );
-    }
+    response = await fetchWithTimeout("/api/proxy" + endpoint, { ...options, headers }, isUpload ? 60000 : 15000);
+  } catch (error) {
+    const timeout = error instanceof Error && error.name === "AbortError";
+    throw new ApiError(0, timeout ? "Request timed out. Check your connection and retry." : "Cannot reach campus. Please retry.");
   }
 
   if (!response.ok) {
@@ -169,6 +95,7 @@ async function request<T>(
 
     if (response.status === 401 && typeof window !== "undefined") {
       removeToken();
+      window.dispatchEvent(new Event("campusconnect-session-ended"));
     }
 
     throw new ApiError(response.status, detail);
@@ -185,28 +112,27 @@ export const api = {
       username: string;
       password: string;
       gender?: string;
-      roll_number?: string;
-      course?: string;
-      branch?: string;
-      year?: string;
+      roll_number: string;
+      course: string;
+      branch: string;
+      year: string;
       is_year_back?: boolean;
       is_alumni?: boolean;
-      id_card_url?: string;
+      id_card_url: string;
       linkedin_url?: string;
     }) => request<{ message: string }>("/auth/register", {
       method: "POST",
       body: JSON.stringify(data),
     }),
 
-    uploadIdCard: (file: File, fullName?: string, rollNumber?: string) => {
+    uploadIdCard: (file: File, fullName: string, rollNumber: string, email: string, year: string, yearBack: boolean) => {
       const formData = new FormData();
       formData.append("file", file);
-      if (fullName) {
-        formData.append("full_name", fullName);
-      }
-      if (rollNumber) {
-        formData.append("roll_number", rollNumber);
-      }
+      formData.append("full_name", fullName);
+      formData.append("roll_number", rollNumber);
+      formData.append("college_email", email);
+      formData.append("year", year);
+      formData.append("is_year_back", String(yearBack));
       return request<{ id_card_url: string }>("/auth/upload-id-card", {
         method: "POST",
         body: formData,
@@ -234,7 +160,7 @@ export const api = {
         );
       }
 
-      return res;
+      return { ...res, access_token: res.access_token };
     },
 
     resendOtp: (college_email: string) =>
@@ -269,16 +195,13 @@ export const api = {
         body: JSON.stringify(data),
       }),
 
-    changePassword: (data: { current_password: string; new_password: string }) =>
-      request<{ message: string }>("/auth/change-password", {
-        method: "POST",
-        body: JSON.stringify(data),
-      }),
+    logout: () => request<{ message: string }>("/auth/logout", { method: "POST" }),
   },
 
   posts: {
-    create: (content: string | null, files: File[] = [], clubId?: number | null) => {
+    create: (content: string | null, files: File[], clubId: number | null, submissionId: string) => {
       const formData = new FormData();
+      formData.append("submission_id", submissionId);
       if (content) formData.append("content", content);
       if (clubId) formData.append("club_id", String(clubId));
       files.forEach((file) => formData.append("files", file));
@@ -313,12 +236,6 @@ export const api = {
       ),
 
     getPost: (postId: number) => request<Post>(`/posts/${postId}`),
-
-    updatePost: (postId: number, content: string | null) =>
-      request<Post>(`/posts/${postId}`, {
-        method: "PATCH",
-        body: JSON.stringify({ content }),
-      }),
 
     deletePost: (postId: number) =>
       request<{ message: string }>(`/posts/${postId}`, {
@@ -368,8 +285,6 @@ export const api = {
   },
 
   users: {
-    getMeProfile: () => request<UserProfile>("/users/me"),
-
     uploadAvatar: (file: File) => {
       const formData = new FormData();
       formData.append("file", file);
@@ -384,23 +299,9 @@ export const api = {
         method: "DELETE",
       }),
 
-    uploadIdCard: (file: File) => {
-      const formData = new FormData();
-      formData.append("file", file);
-      return request<UserProfile>("/users/me/id-card", {
-        method: "POST",
-        body: formData,
-      });
-    },
-
     updateMeProfile: (data: {
       full_name?: string | null;
       bio?: string | null;
-      profile_picture?: string | null;
-      course?: string | null;
-      branch?: string | null;
-      year?: string | null;
-      is_year_back?: boolean | null;
       linkedin_url?: string | null;
     }) =>
       request<UserProfile>("/users/me", {
@@ -490,11 +391,17 @@ export const api = {
     getUnreadCount: () =>
       request<{ unread_count: number }>("/messages/unread-count"),
 
-    getConversations: () =>
-      request<Conversation[]>("/messages/conversations"),
+    getConversations: (page = 1) =>
+      request<Conversation[]>("/messages/conversations?page=" + page),
 
-    getMessages: (conversationId: number, limit = 100) =>
-      request<DirectMessage[]>(`/messages/conversations/${conversationId}?limit=${limit}`),
+    getMessages: (conversationId: number, before?: number) =>
+      request<DirectMessage[]>("/messages/conversations/" + conversationId + (before ? "?before=" + before : "")),
+
+    markRead: (conversationId: number, ids: number[]) =>
+      request<{ message: string }>("/messages/conversations/" + conversationId + "/read", {
+        method: "PATCH",
+        body: JSON.stringify(ids),
+      }),
 
     sendMessage: (conversationId: number, content: string) =>
       request<DirectMessage>(`/messages/conversations/${conversationId}`, {
@@ -583,14 +490,14 @@ export const api = {
         description: string;
         logo_url: string | null;
         banner_url: string | null;
-        instagram_url: string;
-        linkedin_url: string;
-        youtube_url: string;
-        website_url: string;
-        founded_in: string;
-        founded_by: string;
-        achievements: string;
-        faculty_coordinator_name: string;
+        instagram_url: string | null;
+        linkedin_url: string | null;
+        youtube_url: string | null;
+        website_url: string | null;
+        founded_in: string | null;
+        founded_by: string | null;
+        achievements: string | null;
+        faculty_coordinator_name: string | null;
         faculty_coordinator_email: string;
       }>
     ) =>
@@ -616,10 +523,15 @@ export const api = {
         method: "DELETE",
       }),
 
-    transferPresidency: (slug: string, newPresidentUsername: string) =>
+    resolveSuccessor: (slug: string, identifier: string) =>
+      request<Pick<UserProfile, "id" | "username" | "full_name">>(
+        "/clubs/" + encodeURIComponent(slug) + "/successor?identifier=" + encodeURIComponent(identifier)
+      ),
+
+    transferPresidency: (slug: string, newPresidentId: number) =>
       request<Club>(`/clubs/${encodeURIComponent(slug)}/transfer-presidency`, {
         method: "POST",
-        body: JSON.stringify({ new_president_username: newPresidentUsername }),
+        body: JSON.stringify({ new_president_id: newPresidentId }),
       }),
   },
 };

@@ -22,10 +22,19 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
+    const backend = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+    const url = new URL(backend);
+    if (process.env.VERCEL_ENV === "preview" && url.hostname === "campusconnect-production-d75bdcf7.up.railway.app") {
+      console.warn("Preview API disabled. Configure NEXT_PUBLIC_API_URL with a staging backend.");
+      return [];
+    }
+    if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostname)) {
+      throw new Error("Configure an HTTPS campus API URL.");
+    }
     return [
       {
         source: "/api/proxy/:path*",
-        destination: "https://campusconnect-production-d75bdcf7.up.railway.app/:path*",
+        destination: `${url.origin}/:path*`,
       },
     ];
   },

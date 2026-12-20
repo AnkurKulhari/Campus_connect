@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 
 interface SuccessModalProps {
@@ -12,8 +12,11 @@ interface SuccessModalProps {
   autoRedirectSeconds?: number;
 }
 
-export function SuccessModal({
-  isOpen,
+export function SuccessModal(props: SuccessModalProps) {
+  return props.isOpen ? <OpenSuccess {...props} /> : null;
+}
+
+function OpenSuccess({
   title,
   message,
   actionText = "Continue to Sign In",
@@ -23,24 +26,13 @@ export function SuccessModal({
   const [countdown, setCountdown] = useState(autoRedirectSeconds);
 
   useEffect(() => {
-    if (!isOpen) return;
-    setCountdown(autoRedirectSeconds);
-
-    const timer = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          onAction();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
+    const timer = setInterval(() => setCountdown((prev) => prev - 1), 1000);
     return () => clearInterval(timer);
-  }, [isOpen, autoRedirectSeconds, onAction]);
+  }, []);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (countdown === 0) onAction();
+  }, [countdown, onAction]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">

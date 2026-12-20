@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { PostMedia } from "@/types";
 import { X, ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 
@@ -11,20 +11,17 @@ interface ImageLightboxModalProps {
   initialIndex?: number;
 }
 
-export function ImageLightboxModal({
+export function ImageLightboxModal(props: ImageLightboxModalProps) {
+  return props.isOpen && props.media.length ? <OpenLightbox key={props.initialIndex} {...props} /> : null;
+}
+
+function OpenLightbox({
   isOpen,
   onClose,
   media,
   initialIndex = 0,
 }: ImageLightboxModalProps) {
-  const [activeIndex, setActiveIndex] = useState(initialIndex);
-
-  // Sync activeIndex whenever initialIndex changes or modal opens
-  useEffect(() => {
-    if (isOpen) {
-      setActiveIndex(Math.max(0, Math.min(media.length - 1, initialIndex)));
-    }
-  }, [isOpen, initialIndex, media.length]);
+  const [activeIndex, setActiveIndex] = useState(Math.max(0, Math.min(media.length - 1, initialIndex)));
 
   // Lock body scroll when lightbox is active
   useEffect(() => {

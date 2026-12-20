@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Body
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
@@ -10,7 +10,7 @@ from app.schemas.message import (
 )
 from app.schemas.auth import MessageResponse as BasicMessageResponse
 from app.services.message_service import (
-    list_conversations, get_conversation_messages,
+    list_conversations, get_conversation_messages, mark_messages_read,
     send_message, start_conversation_with_user,
     get_total_unread_count, block_user, unblock_user,
     delete_message
@@ -31,22 +31,34 @@ def get_unread_count(
 
 @router.get("/conversations", response_model=list[ConversationResponse])
 def get_conversations(
+    page: int = Query(1, ge=1),
+    limit: int = Query(50, ge=1, le=50),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     """List all active 1-on-1 conversations for current user, ordered by last activity."""
-    return list_conversations(current_user, db)
+    return list_conversations(current_user, db, page, limit)
 
 
 @router.get("/conversations/{conversation_id}", response_model=list[MessageResponse])
 def get_messages(
     conversation_id: int,
-    limit: int = Query(default=100, ge=1, le=200),
+    limit: int = Query(50, ge=1, le=50),
+    before: int | None = Query(None, ge=1),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Get all messages in a conversation and mark incoming messages as read."""
-    return get_conversation_messages(conversation_id, current_user, db, limit)
+    return get_conversation_messages(conversation_id, current_user, db, limit, before)
+
+
+@router.patch("/conversations/{conversation_id}/read", response_model=BasicMessageResponse)
+def read_messages(
+    conversation_id: int,
+    ids: list[int] = Body(..., min_length=1, max_length=50),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return mark_messages_read(conversation_id, ids, current_user, db)
 
 
 @router.post("/conversations/{conversation_id}", response_model=MessageResponse, status_code=201)

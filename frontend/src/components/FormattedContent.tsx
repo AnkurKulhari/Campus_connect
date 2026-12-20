@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import Link from "next/link";
 
 export function FormattedContent({
   text,
@@ -19,17 +19,16 @@ export function FormattedContent({
       {parts.map((part, index) => {
         if (part.startsWith("#")) {
           return (
-            <span
+            <Link
+              href={"/home?tag=" + encodeURIComponent(part.substring(1))}
               key={index}
               className="font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer inline-block"
               onClick={(e) => {
                 e.stopPropagation();
-                // Filter or navigate
-                window.location.href = `/?tag=${encodeURIComponent(part.substring(1))}`;
               }}
             >
               {part}
-            </span>
+            </Link>
           );
         }
 

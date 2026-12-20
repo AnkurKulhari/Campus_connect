@@ -22,7 +22,7 @@ class PendingRegistration(Base):
     id_card_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     linkedin_url: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
-    otp: Mapped[str] = mapped_column(String(6), nullable=False)
+    otp: Mapped[str] = mapped_column(String(64), nullable=False)
     otp_expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC) + timedelta(minutes=10))
     # Tracks failed OTP attempts; record is deleted after MAX_OTP_ATTEMPTS
     failed_attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)

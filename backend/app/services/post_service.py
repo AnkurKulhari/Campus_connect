@@ -1,5 +1,6 @@
 import re
-from datetime import datetime, UTC, timedelta
+from concurrent.futures import ThreadPoolExecutor
+from sqlalchemy.exc import IntegrityError
 from collections import Counter
 from fastapi import HTTPException, UploadFile, BackgroundTasks
 from sqlalchemy.orm import Session, selectinload, with_expression
@@ -46,13 +47,13 @@ def _post_options(current_user_id: int) -> list:
     ]
 
 
-def _get_post_or_404(post_id: int, current_user_id: int, db: Session) -> Post:
+def _get_post_or_404(post_id: int, current_user_id: int, db: Session, *, deleting=False) -> Post:
     post = db.scalar(
         select(Post)
         .options(*_post_options(current_user_id))
         .where(Post.id == post_id)
     )
-    if not post:
+    if not post or (post.is_hidden and not deleting):
         raise HTTPException(status_code=404, detail="Post not found.")
     return post
 
@@ -70,6 +71,7 @@ def create_post(
     current_user: User,
     db: Session,
     club_id: int | None = None,
+    submission_id: str | None = None,
 ) -> Post:
     # Alumni posting restriction: Alumni can browse, like, and comment, but cannot publish new posts
     if current_user.is_alumni or (current_user.year and current_user.year.strip().lower() == "alumni"):
@@ -109,7 +111,6 @@ def create_post(
 
     # Disallow posts that consist solely of hashtags without any message or media
     if not files and post_data.content:
-        import re
         text_without_tags = re.sub(r"#\w+", "", post_data.content).strip()
         if not text_without_tags:
             raise HTTPException(
@@ -123,64 +124,37 @@ def create_post(
     # Content moderation check for 18+ explicit content
     assert_safe_content(post_data.content, "Post")
 
-    # Idempotency Guard: prevent duplicate posts from double-clicks or client timeout retries
-    if post_data.content and post_data.content.strip():
-        recent_duplicate = db.scalar(
-            select(Post)
-            .where(
-                Post.user_id == current_user.id,
-                Post.club_id == target_club_id,
-                Post.content == post_data.content.strip(),
-                Post.created_at >= datetime.now(UTC) - timedelta(seconds=60),
-            )
-            .order_by(Post.created_at.desc())
-        )
-        if recent_duplicate:
-            return _get_post_or_404(recent_duplicate.id, current_user.id, db)
-
-    post = Post(user_id=current_user.id, club_id=target_club_id, content=post_data.content)
+    post = Post(user_id=current_user.id, club_id=target_club_id, content=post_data.content,
+                submission_id=submission_id)
     db.add(post)
-    db.flush()
+    try:
+        db.flush()
+    except IntegrityError:
+        db.rollback()
+        if submission_id:
+            previous = db.scalar(select(Post.id).where(Post.user_id == current_user.id,
+                                                       Post.submission_id == submission_id))
+            if previous:
+                return _get_post_or_404(previous, current_user.id, db)
+        raise
 
-    valid_files = [f for f in files if f.filename]
-    if len(valid_files) > 1:
-        from concurrent.futures import ThreadPoolExecutor
-
-        def _upload_single(f_idx_tuple):
-            idx, file = f_idx_tuple
-            uploaded = upload_media(file)
-            return (
-                idx,
-                uploaded["url"],
-                uploaded["public_id"],
-                uploaded["media_type"],
-            )
-
-        with ThreadPoolExecutor(max_workers=min(len(valid_files), 4)) as executor:
-            results = list(executor.map(_upload_single, list(enumerate(valid_files))))
-
-        for idx, url, public_id, media_type in results:
-            media = PostMedia(
-                post_id=post.id,
-                cloudinary_url=url,
-                cloudinary_public_id=public_id,
-                media_type=media_type,
-                order=idx,
-            )
-            db.add(media)
-    elif len(valid_files) == 1:
-        file = valid_files[0]
-        uploaded = upload_media(file)
-        media = PostMedia(
-            post_id=post.id,
-            cloudinary_url=uploaded["url"],
-            cloudinary_public_id=uploaded["public_id"],
-            media_type=uploaded["media_type"],
-            order=0,
-        )
-        db.add(media)
-
-    db.commit()
+    uploads = []
+    try:
+        if files:
+            with ThreadPoolExecutor(max_workers=min(len(files), 4)) as executor:
+                uploads = [executor.submit(upload_media, file) for file in files]
+            for idx, future in enumerate(uploads):
+                asset = future.result()
+                db.add(PostMedia(post_id=post.id, cloudinary_url=asset["url"],
+                                 cloudinary_public_id=asset["public_id"], media_type=asset["media_type"], order=idx))
+        db.commit()
+    except Exception:
+        db.rollback()
+        for future in uploads:
+            if not future.exception():
+                asset = future.result()
+                delete_media(asset["public_id"], asset["media_type"])
+        raise
     return _get_post_or_404(post.id, current_user.id, db)
 
 
@@ -427,7 +401,7 @@ def update_post(post_id: int, post_data: PostUpdate, current_user: User, db: Ses
 # ── Delete ────────────────────────────────────────────────────────────────────
 
 def delete_post(post_id: int, current_user: User, background_tasks: BackgroundTasks, db: Session):
-    post = _get_post_or_404(post_id, current_user.id, db)
+    post = _get_post_or_404(post_id, current_user.id, db, deleting=True)
     _require_post_owner(post, current_user)
 
     for media in post.media:
@@ -449,7 +423,7 @@ def report_post(
     current_user: User,
     db: Session,
 ) -> dict:
-    post = db.scalar(select(Post).where(Post.id == post_id))
+    post = db.scalar(select(Post).where(Post.id == post_id).with_for_update())
     if not post:
         raise HTTPException(status_code=404, detail="Post not found.")
 
@@ -469,6 +443,8 @@ def report_post(
             detail="You have already reported this post. Our team has recorded it."
         )
 
+    assert_safe_content(report_data.reason, "Report reason")
+    assert_safe_content(report_data.details, "Report details")
     # Record report
     report = PostReport(
         post_id=post_id,

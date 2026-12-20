@@ -1,0 +1,9 @@
+**/.env
+**/.env.*
+**/.venv
+**/__pycache__
+**/*.pyc
+**/scripts
+**/tests
+.git
+frontend

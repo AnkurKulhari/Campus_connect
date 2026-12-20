@@ -40,7 +40,7 @@ export function showBrowserNotification(title: string, options?: {
       }
       notification.close();
     };
-  } catch {
-    // Ignore Notification construction errors in unsupported environments
+  } catch (error) {
+    console.warn("browserNotifications operation failed", error);
   }
 }

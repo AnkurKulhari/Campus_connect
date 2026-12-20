@@ -1,21 +1,35 @@
 from pydantic import BaseModel, EmailStr
 from datetime import datetime
-from pydantic import ConfigDict
+from typing import Literal
+from pydantic import ConfigDict, Field, field_validator
+from app.auth.validators import validate_email
 
-class UserCreate(BaseModel):
-    full_name: str
+
+class CollegeEmail(BaseModel):
     college_email: EmailStr
+
+    @field_validator("college_email", mode="before")
+    @classmethod
+    def check_domain(cls, value):
+        if isinstance(value, str):
+            validate_email(value)
+            return value.lower()
+        raise ValueError("Provide a college email.")
+
+
+class UserCreate(CollegeEmail):
+    full_name: str = Field(min_length=2, max_length=100)
     username: str
     password: str
-    gender: str | None = None
-    roll_number: str | None = None
-    course: str | None = None
-    branch: str | None = None
-    year: str | None = None
+    gender: str | None = Field(None, max_length=20)
+    roll_number: str = Field(pattern=r"^[0-9]{5,14}$")
+    course: Literal["B.Tech", "MBA", "MCA", "M.Tech"]
+    branch: str = Field(min_length=1, max_length=100)
+    year: str
     is_year_back: bool = False
     is_alumni: bool = False
-    id_card_url: str | None = None
-    linkedin_url: str | None = None
+    id_card_url: str
+    linkedin_url: str | None = Field(None, max_length=255)
 
 class UserResponse(BaseModel):
     id: int
@@ -33,7 +47,6 @@ class UserResponse(BaseModel):
     year: str | None = None
     is_year_back: bool = False
     is_alumni: bool = False
-    id_card_url: str | None = None
     is_id_verified: bool = False
     linkedin_url: str | None = None
     last_academic_verified_at: datetime | None = None
@@ -52,19 +65,17 @@ class VerifyEmailResponse(BaseModel):
     token_type: str
     user: UserResponse
 
-class VerifyEmail(BaseModel):
-    college_email: EmailStr
-    otp: str
+class VerifyEmail(CollegeEmail):
+    otp: str = Field(pattern=r"^[0-9]{6}$")
 
-class ResendOTP(BaseModel):
-    college_email: EmailStr
+class ResendOTP(CollegeEmail):
+    pass
 
-class ForgotPassword(BaseModel):
-    college_email: EmailStr
+class ForgotPassword(CollegeEmail):
+    pass
 
-class ResetPassword(BaseModel):
-    college_email: EmailStr
-    otp: str
+class ResetPassword(CollegeEmail):
+    otp: str = Field(pattern=r"^[0-9]{6}$")
     new_password: str
 
 class ChangePassword(BaseModel):

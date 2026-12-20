@@ -252,7 +252,7 @@ export default function ForgotPasswordPage() {
         actionText="Proceed to Sign In"
         onAction={() => {
           setShowSuccessModal(false);
-          window.location.href = "/login";
+          router.replace("/login");
         }}
       />
     </div>

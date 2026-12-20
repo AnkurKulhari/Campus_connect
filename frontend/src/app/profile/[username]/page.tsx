@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import { UserProfile, Post, PaginatedPosts } from "@/types";
-import { api } from "@/lib/api";
+import { UserProfile, Post } from "@/types";
+import { api, safeLink } from "@/lib/api";
 import { PostCard } from "@/components/PostCard";
 import { EditProfileModal } from "@/components/EditProfileModal";
 import { FollowListModal } from "@/components/FollowListModal";
@@ -25,12 +25,11 @@ import {
   LogOut,
 } from "lucide-react";
 import { LinkedinIcon } from "@/components/icons/LinkedinIcon";
-import { AuthGuard } from "@/components/AuthGuard";
 
 export default function ProfilePage() {
   const params = useParams<{ username: string }>();
   const username = params.username;
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
@@ -58,41 +57,20 @@ export default function ProfilePage() {
     }
   };
 
-  const fetchProfile = useCallback(async () => {
-    if (!username) return;
-    try {
-      const data = await api.users.getProfile(username);
-      setProfile(data);
-    } catch {
-      // User not found or error
-    } finally {
-      setLoading(false);
-    }
-  }, [username]);
-
-  const fetchUserPosts = useCallback(async () => {
-    if (!username) return;
-    setPostsLoading(true);
-    try {
-      const data: PaginatedPosts = await api.posts.getUserPosts(username, 1, 30);
-      setPosts(data.posts);
-    } catch {
-      //
-    } finally {
-      setPostsLoading(false);
-    }
-  }, [username]);
-
   useEffect(() => {
-    fetchProfile();
-    fetchUserPosts();
-  }, [fetchProfile, fetchUserPosts]);
+    let active = true;
+    api.users.getProfile(username)
+      .then((data) => { if (active) setProfile(data); })
+      .catch((err) => console.warn("Profile unavailable", err))
+      .finally(() => { if (active) setLoading(false); });
+    api.posts.getUserPosts(username, 1, 30)
+      .then((data) => { if (active) setPosts(data.posts); })
+      .catch((err) => console.warn("Profile posts unavailable", err))
+      .finally(() => { if (active) setPostsLoading(false); });
+    return () => { active = false; };
+  }, [username]);
 
   const handleToggleFollow = async () => {
-    if (!user) {
-      window.location.href = "/login";
-      return;
-    }
     if (!profile || isFollowLoading) return;
 
     setIsFollowLoading(true);
@@ -161,7 +139,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <AuthGuard>
+    <>
       <div className="mx-auto max-w-4xl px-4 sm:px-6 py-6 sm:py-8 pb-24 lg:pb-8">
       {/* Profile Header Card */}
       <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs dark:border-slate-800 dark:bg-gradient-to-b dark:from-[#131B2E] dark:to-[#0f1626]">
@@ -256,9 +234,9 @@ export default function ProfilePage() {
 
               {/* Action Buttons */}
               <div className="flex items-center justify-center sm:justify-end gap-2 flex-wrap shrink-0">
-                {profile.linkedin_url && (
+                {safeLink(profile.linkedin_url, "linkedin.com") && (
                   <a
-                    href={profile.linkedin_url}
+                    href={safeLink(profile.linkedin_url, "linkedin.com")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-xl border border-[#0077b5]/30 bg-[#0077b5]/10 px-3.5 py-2 text-xs font-semibold text-[#0077b5] dark:bg-[#0077b5]/20 dark:text-blue-300 hover:bg-[#0077b5] hover:text-white dark:hover:bg-[#0077b5] dark:hover:text-white shadow-2xs transition cursor-pointer"
@@ -431,7 +409,7 @@ export default function ProfilePage() {
           type={followModal}
           isOpen={true}
           onClose={() => setFollowModal(null)}
-          onFollowerRemoved={(_removedUsername) => {
+          onFollowerRemoved={() => {
             if (profile.is_self) {
               setProfile((prev) =>
                 prev
@@ -485,6 +463,6 @@ export default function ProfilePage() {
         </div>
       )}
       </div>
-    </AuthGuard>
+    </>
   );
 }

@@ -12,7 +12,7 @@ function getAudioContext(): AudioContext | null {
     }
   }
   if (audioCtx && audioCtx.state === "suspended") {
-    audioCtx.resume().catch(() => {});
+    audioCtx.resume().catch((error) => console.warn("Audio unavailable", error));
   }
   return audioCtx;
 }
@@ -50,8 +50,8 @@ export function playMessageSentSound(): void {
 
     osc.start(now);
     osc.stop(now + 0.12);
-  } catch {
-    // Ignore audio autoplay restrictions
+  } catch (error) {
+    console.warn("sound operation failed", error);
   }
 }
 
@@ -78,40 +78,7 @@ export function playMessageReceivedSound(): void {
 
     osc.start(now);
     osc.stop(now + 0.18);
-  } catch {
-    // Ignore
-  }
-}
-
-export function playNotificationSound(): void {
-  if (!isSoundEnabled()) return;
-  try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc1.type = "sine";
-    osc2.type = "sine";
-    const now = ctx.currentTime;
-
-    osc1.frequency.setValueAtTime(523.25, now); // C5
-    osc2.frequency.setValueAtTime(783.99, now + 0.08); // G5
-
-    gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-
-    osc1.connect(gain);
-    osc2.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc1.start(now);
-    osc1.stop(now + 0.08);
-    osc2.start(now + 0.08);
-    osc2.stop(now + 0.22);
-  } catch {
-    // Ignore
+  } catch (error) {
+    console.warn("sound operation failed", error);
   }
 }

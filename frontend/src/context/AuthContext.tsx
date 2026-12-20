@@ -1,81 +1,95 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
 import { User } from "@/types";
-import { api, getToken, setToken, removeToken, ApiError } from "@/lib/api";
+import { api, ApiError, removeToken } from "@/lib/api";
 import { useRouter } from "next/navigation";
 
 interface AuthContextType {
   user: User | null;
-  token: string | null;
   isLoading: boolean;
   login: (token: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  unreadMsgs: number;
+  unreadNotifs: number;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setTokenState] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [unreadMsgs, setUnreadMsgs] = useState(0);
+  const [unreadNotifs, setUnreadNotifs] = useState(0);
+  const generation = useRef(0);
   const router = useRouter();
 
   const refreshUser = useCallback(async () => {
-    try {
-      const currentUser = await api.auth.getMe();
-      setUser(currentUser);
-    } catch (err: unknown) {
-      // ONLY log the user out if the server explicitly returned 401 Unauthorized.
-      // Do NOT sign the user out on network lags, temporary timeouts, or offline events!
-      if (err instanceof ApiError && err.status === 401) {
-        setUser(null);
-        removeToken();
-        setTokenState(null);
-      }
-    }
+    const seq = ++generation.current;
+    const currentUser = await api.auth.getMe();
+    if (seq === generation.current) setUser(currentUser);
   }, []);
 
   useEffect(() => {
-    const savedToken = getToken();
-    if (savedToken) {
-      setTokenState(savedToken);
-      refreshUser().finally(() => setIsLoading(false));
-    } else {
-      setIsLoading(false);
-    }
+    const clear = () => {
+      generation.current++;
+      setUser(null);
+      setUnreadMsgs(0);
+      setUnreadNotifs(0);
+    };
+    window.addEventListener("campusconnect-session-ended", clear);
+    removeToken();
+    refreshUser().catch((err) => {
+      if (!(err instanceof ApiError && err.status === 401)) console.warn("Session check failed", err);
+    }).finally(() => setIsLoading(false));
+    return () => window.removeEventListener("campusconnect-session-ended", clear);
   }, [refreshUser]);
 
-  const login = async (newToken: string) => {
-    setToken(newToken);
-    setTokenState(newToken);
-    try {
-      await refreshUser();
-    } catch {
-      //
-    }
-    window.location.href = "/home";
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    const update = async () => {
+      if (document.hidden) return;
+      const [messages, notifications] = await Promise.allSettled([
+        api.messages.getUnreadCount(), api.notifications.getUnreadCount(),
+      ]);
+      if (!active) return;
+      if (messages.status === "fulfilled") setUnreadMsgs(messages.value.unread_count);
+      else console.warn("Message count unavailable", messages.reason);
+      if (notifications.status === "fulfilled") setUnreadNotifs(notifications.value.unread_count);
+      else console.warn("Notification count unavailable", notifications.reason);
+    };
+    update();
+    const timer = setInterval(update, 45000);
+    window.addEventListener("campusconnect-unread-update", update);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener("campusconnect-unread-update", update);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [user]);
+
+  const login = async (token: string) => {
+    if (!token) throw new Error("Sign-in was not completed. Please retry.");
+    await refreshUser();
   };
 
-  const logout = () => {
-    removeToken();
-    setTokenState(null);
-    setUser(null);
-    router.push("/login");
+  const logout = async () => {
+    try {
+      await api.auth.logout();
+      removeToken();
+      window.dispatchEvent(new Event("campusconnect-session-ended"));
+      router.replace("/login");
+    } catch {
+      alert("Sign out failed. Check your connection and retry.");
+    }
   };
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        token,
-        isLoading,
-        login,
-        logout,
-        refreshUser,
-      }}
-    >
+    <AuthContext.Provider value={{ user, isLoading, login, logout, refreshUser, unreadMsgs, unreadNotifs }}>
       {children}
     </AuthContext.Provider>
   );
@@ -83,8 +97,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
+  if (!context) throw new Error("useAuth must be used within an AuthProvider");
   return context;
 }

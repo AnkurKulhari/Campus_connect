@@ -1,23 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 
-export function ClientOnly({
-  children,
-  fallback = null,
-}: {
-  children: React.ReactNode;
-  fallback?: React.ReactNode;
-}) {
-  const [mounted, setMounted] = useState(false);
+const subscribe = () => () => {};
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return <>{fallback}</>;
-  }
-
-  return <>{children}</>;
+export function ClientOnly({ children }: { children: ReactNode }) {
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  return mounted ? children : null;
 }

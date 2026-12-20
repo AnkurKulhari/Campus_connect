@@ -1,3 +1,4 @@
+from app.models.auth_attempt import AuthAttempt
 from app.models.user import User
 from app.models.post import Post, PostMedia
 from app.models.pending_registration import PendingRegistration
@@ -11,6 +12,7 @@ from app.models.message import Conversation, Message, BlockedUser
 from app.models.club import Club, ClubMember, ClubReport
 
 __all__ = [
+    "AuthAttempt",
     "User",
     "Post",
     "PostMedia",

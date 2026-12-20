@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Post } from "@/types";
 import { api } from "@/lib/api";
@@ -16,9 +15,6 @@ import {
   Loader2,
 } from "lucide-react";
 
-// In-memory cache for posts to prevent duplicate network calls across messages
-const postCache = new Map<number, Post>();
-
 interface ChatPostPreviewProps {
   postId: number;
   isMe: boolean;
@@ -26,25 +22,16 @@ interface ChatPostPreviewProps {
 
 export function ChatPostPreview({ postId, isMe }: ChatPostPreviewProps) {
   const router = useRouter();
-  const [post, setPost] = useState<Post | null>(() => postCache.get(postId) || null);
-  const [loading, setLoading] = useState<boolean>(!postCache.has(postId));
-  const [error, setError] = useState<boolean>(false);
+  const [post, setPost] = useState<Post | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
-    if (postCache.has(postId)) {
-      setPost(postCache.get(postId)!);
-      setLoading(false);
-      return;
-    }
-
     let isSubscribed = true;
-    setLoading(true);
-
     api.posts
       .getPost(postId)
       .then((data) => {
         if (!isSubscribed) return;
-        postCache.set(postId, data);
         setPost(data);
         setError(false);
       })

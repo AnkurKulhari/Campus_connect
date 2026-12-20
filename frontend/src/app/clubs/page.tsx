@@ -1,11 +1,9 @@
 "use client";
 
-import React, { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { AuthGuard } from "@/components/AuthGuard";
 import { api, ApiError } from "@/lib/api";
 import { Club } from "@/types";
 import {
@@ -14,13 +12,8 @@ import {
   Plus,
   ShieldCheck,
   Users,
-  Compass,
-  GraduationCap,
-  Sparkles,
-  ExternalLink,
   Loader2,
   AlertCircle,
-  School,
   ChevronRight,
 } from "lucide-react";
 
@@ -36,14 +29,12 @@ const CATEGORIES = [
 
 export default function ClubsPage() {
   const { user } = useAuth();
-  const router = useRouter();
 
   const [clubs, setClubs] = useState<Club[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [isPending, startTransition] = useTransition();
 
   const isEligibleToRegister =
     user?.is_id_verified &&
@@ -74,7 +65,7 @@ export default function ClubsPage() {
   }, [selectedCategory, searchQuery]);
 
   return (
-    <AuthGuard>
+    <>
       <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F19] transition-colors pb-16">
         {/* Hero Header */}
         <div className="relative border-b border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#131B2E] overflow-hidden">
@@ -253,6 +244,6 @@ export default function ClubsPage() {
           )}
         </div>
       </div>
-    </AuthGuard>
+    </>
   );
 }

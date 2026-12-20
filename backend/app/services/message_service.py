@@ -1,7 +1,7 @@
 from datetime import datetime, UTC
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
-from sqlalchemy import select, func, or_, and_
+from sqlalchemy import select, func, or_, and_, case, update
 
 from app.models.user import User
 from app.models.message import Conversation, Message, BlockedUser
@@ -36,55 +36,32 @@ def get_or_create_conversation(user_a_id: int, user_b_id: int, db: Session) -> C
     if not conv:
         conv = Conversation(user1_id=u1, user2_id=u2, last_message_at=datetime.now(UTC))
         db.add(conv)
-        db.commit()
-        db.refresh(conv)
+        db.flush()
     return conv
 
 
-def list_conversations(current_user: User, db: Session) -> list[dict]:
-    conversations = db.scalars(
-        select(Conversation)
-        .where(
-            or_(
-                Conversation.user1_id == current_user.id,
-                Conversation.user2_id == current_user.id,
-            )
-        )
-        .order_by(Conversation.last_message_at.desc())
-    ).all()
-
+def list_conversations(current_user: User, db: Session, page: int = 1, limit: int = 50) -> list[dict]:
+    uid = current_user.id
+    peer = case((Conversation.user1_id == uid, Conversation.user2_id), else_=Conversation.user1_id)
+    latest = (select(Message.id).where(Message.conversation_id == Conversation.id)
+              .order_by(Message.created_at.desc(), Message.id.desc()).limit(1)
+              .correlate(Conversation).scalar_subquery())
+    unread = (select(func.count(Message.id)).where(Message.conversation_id == Conversation.id,
+              Message.receiver_id == uid, Message.is_read.is_(False)).correlate(Conversation).scalar_subquery())
+    following = select(Follow.id).where(Follow.follower_id == uid, Follow.following_id == User.id).exists()
+    blocked = select(BlockedUser.id).where(BlockedUser.blocker_id == uid, BlockedUser.blocked_id == User.id).exists()
+    rows = db.execute(
+        select(Conversation, User, Message, following, unread, blocked)
+        .select_from(Conversation).join(User, User.id == peer).outerjoin(Message, Message.id == latest)
+        .where(or_(Conversation.user1_id == uid, Conversation.user2_id == uid))
+        .order_by(Conversation.last_message_at.desc(), Conversation.id.desc())
+        .offset((page - 1) * limit).limit(limit)
+    )
     result = []
-    for conv in conversations:
-        other_user_id = conv.user2_id if conv.user1_id == current_user.id else conv.user1_id
-        other_user = db.scalar(select(User).where(User.id == other_user_id))
-        if not other_user:
-            continue
-
-        # Check if current_user follows other_user
-        is_following_participant = db.scalar(
-            select(Follow.id).where(
-                Follow.follower_id == current_user.id,
-                Follow.following_id == other_user.id,
-            )
-        ) is not None
-
-        last_msg = db.scalar(
-            select(Message)
-            .where(Message.conversation_id == conv.id)
-            .order_by(Message.created_at.desc())
-            .limit(1)
-        )
-
-        unread_count = db.scalar(
-            select(func.count(Message.id)).where(
-                Message.conversation_id == conv.id,
-                Message.receiver_id == current_user.id,
-                Message.is_read == False,
-            )
-        ) or 0
-
+    for conv, other_user, last_msg, is_following_participant, unread_count, blocked_by_me in rows:
         result.append({
             "id": conv.id,
+            "blocked_by_me": blocked_by_me,
             "participant": {
                 "id": other_user.id,
                 "username": other_user.username,
@@ -112,46 +89,37 @@ def list_conversations(current_user: User, db: Session) -> list[dict]:
     return result
 
 
-def get_conversation_messages(conversation_id: int, current_user: User, db: Session, limit: int = 100) -> list[Message]:
-    conv = db.scalar(select(Conversation).where(Conversation.id == conversation_id))
-    if not conv:
-        raise HTTPException(status_code=404, detail="Conversation not found.")
+def _conversation(conversation_id: int, current_user: User, db: Session) -> Conversation:
+    conv = db.get(Conversation, conversation_id)
+    if not conv or current_user.id not in (conv.user1_id, conv.user2_id):
+        raise HTTPException(404, "Conversation not found.")
+    return conv
 
-    if current_user.id not in (conv.user1_id, conv.user2_id):
-        raise HTTPException(status_code=403, detail="You are not a participant in this conversation.")
 
-    # Mark incoming unread messages as read
-    unread_messages = db.scalars(
-        select(Message).where(
-            Message.conversation_id == conv.id,
-            Message.receiver_id == current_user.id,
-            Message.is_read == False,
-        )
-    ).all()
+def get_conversation_messages(conversation_id: int, current_user: User, db: Session,
+                              limit: int = 50, before: int | None = None) -> list[Message]:
+    conv = _conversation(conversation_id, current_user, db)
+    query = select(Message).where(Message.conversation_id == conv.id)
+    if before is not None:
+        cursor = db.get(Message, before)
+        if not cursor or cursor.conversation_id != conv.id:
+            raise HTTPException(400, "Invalid message cursor. Reload the conversation.")
+        query = query.where(or_(Message.created_at < cursor.created_at,
+                                and_(Message.created_at == cursor.created_at, Message.id < cursor.id)))
+    messages = db.scalars(query.order_by(Message.created_at.desc(), Message.id.desc()).limit(limit)).all()
+    return messages[::-1]
 
-    if unread_messages:
-        for msg in unread_messages:
-            msg.is_read = True
-        db.commit()
 
-    messages = db.scalars(
-        select(Message)
-        .where(Message.conversation_id == conv.id)
-        .order_by(Message.created_at.asc())
-        .limit(limit)
-    ).all()
-
-    return list(messages)
+def mark_messages_read(conversation_id: int, ids: list[int], current_user: User, db: Session):
+    _conversation(conversation_id, current_user, db)
+    db.execute(update(Message).where(Message.conversation_id == conversation_id, Message.id.in_(ids),
+                                      Message.receiver_id == current_user.id).values(is_read=True))
+    db.commit()
+    return {"message": "Read receipts updated."}
 
 
 def send_message(conversation_id: int, content: str, current_user: User, db: Session) -> Message:
-    conv = db.scalar(select(Conversation).where(Conversation.id == conversation_id))
-    if not conv:
-        raise HTTPException(status_code=404, detail="Conversation not found.")
-
-    if current_user.id not in (conv.user1_id, conv.user2_id):
-        raise HTTPException(status_code=403, detail="You are not a participant in this conversation.")
-
+    conv = _conversation(conversation_id, current_user, db)
     receiver_id = conv.user2_id if conv.user1_id == current_user.id else conv.user1_id
 
     if _is_blocked(current_user.id, receiver_id, db):
@@ -220,6 +188,8 @@ def start_conversation_with_user(username: str, initial_message: str | None, cur
     last_msg = None
     if initial_message and initial_message.strip():
         last_msg = send_message(conv.id, initial_message.strip(), current_user, db)
+    else:
+        db.commit()
 
     return {
         "id": conv.id,
@@ -304,19 +274,18 @@ def delete_message(message_id: int, current_user: User, db: Session) -> dict:
 
     conv_id = msg.conversation_id
     db.delete(msg)
-    db.commit()
+    db.flush()
 
     # Recalculate conversation's last_message_at if this was the latest message
     latest_msg = db.scalar(
         select(Message)
         .where(Message.conversation_id == conv_id)
-        .order_by(Message.created_at.desc())
+        .order_by(Message.created_at.desc()).limit(1)
     )
     conv = db.scalar(select(Conversation).where(Conversation.id == conv_id))
     if conv:
-        if latest_msg:
-            conv.last_message_at = latest_msg.created_at
-        db.commit()
+        conv.last_message_at = latest_msg.created_at if latest_msg else conv.created_at
+    db.commit()
 
     return {"message": "Message deleted."}
 

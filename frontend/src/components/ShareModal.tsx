@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { Post } from "@/types";
@@ -33,41 +33,35 @@ interface SharePerson {
   isRecent: boolean;
 }
 
-export function ShareModal({ isOpen, onClose, post }: ShareModalProps) {
+export function ShareModal(props: ShareModalProps) {
+  return props.isOpen ? <OpenShareModal key={props.post.id} {...props} /> : null;
+}
+
+function OpenShareModal({ onClose, post }: ShareModalProps) {
   const { user } = useAuth();
-  const [mounted, setMounted] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [copied, setCopied] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [people, setPeople] = useState<SharePerson[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [sentMap, setSentMap] = useState<Record<string, boolean>>({});
   const [sendingUser, setSendingUser] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const postUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/posts/${post.id}`
-      : `https://campusc0nnect.vercel.app/posts/${post.id}`;
+  const postUrl = window.location.origin + "/posts/" + post.id;
 
   useEffect(() => {
-    if (!isOpen || !user) return;
+    if (!user) return;
 
     let isSubscribed = true;
-    setLoading(true);
-    setError(null);
 
     const loadPeople = async () => {
       try {
         // 1. Fetch recent conversations (recent chat people on top)
-        const conversationsPromise = api.messages.getConversations().catch(() => []);
+        const conversationsPromise = api.messages.getConversations();
         // 2. Fetch following people
         const followingPromise = api.users
-          .getFollowing(user.username, 1, 50)
-          .catch(() => ({ users: [] }));
+          .getFollowing(user.username, 1, 50);
 
         const [conversations, followingRes] = await Promise.all([
           conversationsPromise,
@@ -124,7 +118,7 @@ export function ShareModal({ isOpen, onClose, post }: ShareModalProps) {
     return () => {
       isSubscribed = false;
     };
-  }, [isOpen, user]);
+  }, [attempt, user]);
 
   const handleCopy = async () => {
     try {
@@ -160,7 +154,6 @@ export function ShareModal({ isOpen, onClose, post }: ShareModalProps) {
     }
   };
 
-  if (!isOpen || !mounted) return null;
 
   const filteredPeople = people.filter((p) => {
     if (!searchQuery.trim()) return true;
@@ -180,6 +173,14 @@ export function ShareModal({ isOpen, onClose, post }: ShareModalProps) {
         className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-2xl dark:border-slate-800 dark:bg-[#131B2E] transition-all scale-100 flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
+        {error && <div role="alert" className="flex items-center justify-between gap-2 text-sm text-red-700 dark:text-red-300">
+          {error}
+          <button className="min-h-11 min-w-11 font-bold" onClick={() => {
+            setLoading(true);
+            setError(null);
+            setAttempt((value) => value + 1);
+          }}>Retry</button>
+        </div>}
         {/* Modal Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div className="flex items-center gap-2">
@@ -198,7 +199,7 @@ export function ShareModal({ isOpen, onClose, post }: ShareModalProps) {
 
           <button
             onClick={onClose}
-            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition"
+            className="grid min-h-11 min-w-11 place-items-center rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition"
             aria-label="Close share dialog"
           >
             <X className="h-4 w-4" />

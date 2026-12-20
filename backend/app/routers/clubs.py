@@ -1,6 +1,9 @@
 import re
+import hmac
+from app.core.config import settings
+from app.auth.validators import validate_link
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 from sqlalchemy import func, or_
 
 from app.database.session import get_db
@@ -90,7 +93,7 @@ def build_club_response(club: Club, current_user: User | None = None) -> ClubRes
 @router.post("/upload-image", response_model=dict)
 def upload_club_image(
     file: UploadFile = File(...),
-    folder_type: str = Query("logo", regex="^(logo|banner)$"),
+    folder_type: str = Query("logo", pattern="^(logo|banner)$"),
     current_user: User = Depends(get_current_user),
 ):
     """
@@ -111,9 +114,33 @@ def upload_club_image(
             detail="Only 3rd and 4th year student coordinators can upload club media."
         )
 
+    if file.content_type not in ALLOWED_IMAGE_TYPES:
+        raise HTTPException(400, "Choose an image for the club logo or banner.")
     folder = f"campusconnect/clubs/{folder_type}s"
     uploaded = upload_media(file, folder=folder)
-    return {"url": uploaded["url"]}
+    url = uploaded["url"]
+    return {"url": f"{url}#{_media_proof(current_user.id, folder_type, url)}"}
+
+
+def _media_proof(user_id: int, kind: str, url: str) -> str:
+    return hmac.digest(settings.SECRET_KEY.encode(), f"club:{user_id}:{kind}:{url}".encode(), "sha256").hex()
+
+
+def _check_club_fields(payload: ClubRegisterRequest | ClubUpdateRequest, user_id: int, club: Club | None = None):
+    for kind in ("logo", "banner"):
+        field = f"{kind}_url"
+        value = getattr(payload, field)
+        if value and value != getattr(club, field, None):
+            url, _, proof = value.rpartition("#")
+            if not proof.isascii() or not hmac.compare_digest(proof, _media_proof(user_id, kind, url)):
+                raise HTTPException(400, f"Upload the {kind} through the club image picker.")
+            setattr(payload, field, url)
+    for field, domain in (("instagram_url", "instagram.com"), ("linkedin_url", "linkedin.com"),
+                          ("youtube_url", "youtube.com"), ("website_url", None)):
+        if field in payload.model_fields_set:
+            setattr(payload, field, validate_link(getattr(payload, field), domain))
+    for field in ("category", "faculty_coordinator_name", "faculty_coordinator_email"):
+        assert_safe_content(getattr(payload, field), field.replace("_", " ").title())
 
 
 @router.post("", response_model=ClubResponse, status_code=201)
@@ -203,6 +230,7 @@ def register_club(
     if payload.achievements:
         assert_safe_content(payload.achievements, "Achievements")
 
+    _check_club_fields(payload, current_user.id)
     # Create club
     club = Club(
         name=clean_name,
@@ -270,7 +298,8 @@ def list_clubs(
 
     total = query.count()
     offset = (page - 1) * page_size
-    clubs = query.order_by(Club.name.asc()).offset(offset).limit(page_size).all()
+    clubs = query.options(joinedload(Club.owner), selectinload(Club.members).joinedload(ClubMember.user)
+                          ).order_by(Club.name.asc()).offset(offset).limit(page_size).all()
 
     return PaginatedClubsResponse(
         clubs=[build_club_response(c, current_user) for c in clubs],
@@ -283,6 +312,7 @@ def list_clubs(
 
 @router.get("/my/manageable", response_model=list[ClubManageableResponse])
 def get_my_manageable_clubs(
+    page: int = Query(1, ge=1),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -298,23 +328,12 @@ def get_my_manageable_clubs(
             Club.is_active == True,
             ClubMember.role.in_(["PRESIDENT", "VICE_PRESIDENT"]),
         )
+        .options(joinedload(ClubMember.club))
+        .order_by(ClubMember.id).offset((page - 1) * 50).limit(50)
         .all()
     )
-    result = []
-    seen_club_ids = set()
-    for m in memberships:
-        if m.club_id not in seen_club_ids and m.club:
-            seen_club_ids.add(m.club_id)
-            result.append(
-                ClubManageableResponse(
-                    id=m.club.id,
-                    name=m.club.name,
-                    slug=m.club.slug,
-                    logo_url=m.club.logo_url,
-                    role=m.role,
-                )
-            )
-    return result
+    return [ClubManageableResponse(id=m.club.id, name=m.club.name, slug=m.club.slug,
+                                   logo_url=m.club.logo_url, role=m.role) for m in memberships]
 
 
 @router.get("/{slug}", response_model=ClubResponse)
@@ -355,6 +374,7 @@ def update_club(
             detail="Only the society President or authorized Lead Coordinators can update club details."
         )
 
+    _check_club_fields(payload, current_user.id, club)
     if payload.name:
         clean_name = payload.name.strip()
         assert_safe_content(clean_name, "Society Name")
@@ -382,11 +402,11 @@ def update_club(
             club.slug = new_slug
     if payload.category:
         club.category = payload.category.strip()
-    if payload.tagline is not None:
+    if "tagline" in payload.model_fields_set:
         if payload.tagline:
             assert_safe_content(payload.tagline, "Society Tagline")
         club.tagline = payload.tagline.strip() if payload.tagline else None
-    if payload.description is not None:
+    if "description" in payload.model_fields_set:
         if payload.description:
             assert_safe_content(payload.description, "Society Description")
         club.description = payload.description.strip() if payload.description else None
@@ -394,13 +414,13 @@ def update_club(
         club.logo_url = payload.logo_url.strip() if (payload.logo_url and payload.logo_url.strip()) else None
     if "banner_url" in payload.model_fields_set:
         club.banner_url = payload.banner_url.strip() if (payload.banner_url and payload.banner_url.strip()) else None
-    if payload.instagram_url is not None:
+    if "instagram_url" in payload.model_fields_set:
         club.instagram_url = payload.instagram_url
-    if payload.linkedin_url is not None:
+    if "linkedin_url" in payload.model_fields_set:
         club.linkedin_url = payload.linkedin_url
-    if payload.youtube_url is not None:
+    if "youtube_url" in payload.model_fields_set:
         club.youtube_url = payload.youtube_url
-    if payload.website_url is not None:
+    if "website_url" in payload.model_fields_set:
         club.website_url = payload.website_url
     if "founded_in" in payload.model_fields_set:
         if payload.founded_in:
@@ -414,14 +434,33 @@ def update_club(
         if payload.achievements:
             assert_safe_content(payload.achievements, "Achievements")
         club.achievements = payload.achievements.strip() if payload.achievements else None
-    if payload.faculty_coordinator_name is not None:
+    if "faculty_coordinator_name" in payload.model_fields_set:
         club.faculty_coordinator_name = payload.faculty_coordinator_name
-    if payload.faculty_coordinator_email is not None:
+    if "faculty_coordinator_email" in payload.model_fields_set:
         club.faculty_coordinator_email = payload.faculty_coordinator_email
 
     db.commit()
     db.refresh(club)
     return build_club_response(club, current_user)
+
+
+def _resolve_student(db: Session, identifier: str) -> User:
+    clean = identifier.strip().lower().lstrip("@")
+    matches = db.query(User).filter(or_(func.lower(User.username) == clean,
+                                         User.roll_number == clean)).limit(2).all()
+    if len(matches) != 1:
+        raise HTTPException(400, "Student not found or ambiguous. Use a unique username.")
+    return matches[0]
+
+
+@router.get("/{slug}/successor")
+def resolve_successor(slug: str, identifier: str, current_user: User = Depends(get_current_user),
+                      db: Session = Depends(get_db)):
+    club = db.query(Club).filter(Club.slug == slug, Club.owner_id == current_user.id).first()
+    if not club:
+        raise HTTPException(403, "Only the president can select a successor.")
+    student = _resolve_student(db, identifier)
+    return {"id": student.id, "full_name": student.full_name, "username": student.username}
 
 
 @router.post("/{slug}/members", response_model=ClubResponse)
@@ -442,17 +481,11 @@ def add_club_member(
             detail="Only the Society President can add or appoint core team members."
         )
 
-    clean_username = payload.username.strip().lower().lstrip("@")
-    target_user = db.query(User).filter(
-        or_(
-            func.lower(User.username) == clean_username,
-            func.lower(User.roll_number) == clean_username,
-        )
-    ).first()
-    if not target_user:
-        raise HTTPException(status_code=404, detail=f"Student '@{clean_username}' not found.")
-
-    if not target_user.is_id_verified:
+    assert_safe_content(payload.title, "Member title")
+    target_user = _resolve_student(db, payload.username)
+    if target_user.id == club.owner_id:
+        raise HTTPException(400, "Use leadership transfer to change the president.")
+    if not target_user.is_id_verified or not target_user.is_verified:
         raise HTTPException(
             status_code=400,
             detail=f"Student {target_user.full_name} is not ID-verified. Only verified students can be added to the official core team."
@@ -579,7 +612,7 @@ def transfer_presidency(
     3. Old president role is transitioned to Former President / Advisor.
     4. Target student is set as the new Club owner and President.
     """
-    club = db.query(Club).filter(func.lower(Club.slug) == slug.strip().lower()).first()
+    club = db.query(Club).filter(func.lower(Club.slug) == slug.strip().lower()).with_for_update().first()
     if not club:
         raise HTTPException(status_code=404, detail="Club or society not found.")
 
@@ -589,16 +622,9 @@ def transfer_presidency(
             detail="Only the current Society President can transfer leadership."
         )
 
-    clean_username = payload.new_president_username.strip().lower().lstrip("@")
-    target_user = db.query(User).filter(
-        or_(
-            func.lower(User.username) == clean_username,
-            func.lower(User.roll_number) == clean_username,
-        )
-    ).first()
+    target_user = db.get(User, payload.new_president_id)
     if not target_user:
-        raise HTTPException(status_code=404, detail=f"Student '@{clean_username}' not found.")
-
+        raise HTTPException(404, "Student not found.")
     if target_user.id == current_user.id:
         raise HTTPException(status_code=400, detail="You are already the president of this society.")
 
@@ -638,17 +664,11 @@ def transfer_presidency(
         old_pres_member.title = "Former President / Advisor"
 
     # 4. Notify new President
-    try:
-        create_notification(
-            recipient_id=target_user.id,
-            sender_id=current_user.id,
-            type="club_leadership",
-            message=f"You have been appointed as the President of {club.name} by {current_user.full_name}.",
-            db=db,
-        )
-    except Exception:
-        pass
-
+    create_notification(
+        recipient_id=target_user.id, sender_id=current_user.id, type="club_leadership",
+        message=f"You have been appointed as President of {club.name} by {current_user.full_name}."[:255],
+        db=db,
+    )
     db.commit()
     db.refresh(club)
     return build_club_response(club, current_user)

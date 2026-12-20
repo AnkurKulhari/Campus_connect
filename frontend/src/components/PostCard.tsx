@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Post } from "@/types";
-import { api } from "@/lib/api";
+import { api, safeLink } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { CommentSection } from "./CommentSection";
 import { ConfirmModal } from "./ConfirmModal";
@@ -20,7 +20,6 @@ import {
   MoreVertical,
   Trash2,
   Flag,
-  GraduationCap,
   ShieldCheck,
   ChevronLeft,
   ChevronRight,
@@ -57,7 +56,7 @@ export function PostCard({
   const handleLike = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!user) {
-      window.location.href = "/login";
+      router.push("/login");
       return;
     }
     if (isLiking) return;
@@ -226,9 +225,9 @@ export function PostCard({
                 ) : null}
 
                 {/* LinkedIn Networking Link */}
-                {post.author.linkedin_url && (
+                {safeLink(post.author.linkedin_url, "linkedin.com") && (
                   <a
-                    href={post.author.linkedin_url}
+                    href={safeLink(post.author.linkedin_url, "linkedin.com")}
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Connect on LinkedIn"

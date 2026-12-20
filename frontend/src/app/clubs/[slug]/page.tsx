@@ -1,12 +1,10 @@
 "use client";
 
-import React, { useEffect, useState, use, useRef, useCallback } from "react";
+import React, { useEffect, useState, use, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
-import { AuthGuard } from "@/components/AuthGuard";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, safeLink } from "@/lib/api";
 import { Club, ClubMember, Post } from "@/types";
 import { LinkedinIcon } from "@/components/icons/LinkedinIcon";
 import { InstagramIcon } from "@/components/icons/InstagramIcon";
@@ -18,7 +16,6 @@ import { checkImageSafety } from "@/lib/nsfw";
 import {
   Landmark,
   ShieldCheck,
-  Users,
   ArrowLeft,
   Globe,
   Plus,
@@ -26,14 +23,9 @@ import {
   Edit3,
   Loader2,
   AlertCircle,
-  School,
   CheckCircle2,
-  UserCheck,
-  User as UserIcon,
   X,
-  Upload,
   Camera,
-  Settings,
   Flag,
   ShieldAlert,
   MoreVertical,
@@ -62,7 +54,6 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
   const resolvedParams = use(params);
   const slug = resolvedParams.slug;
 
-  const { user } = useAuth();
   const router = useRouter();
 
   const [club, setClub] = useState<Club | null>(null);
@@ -153,40 +144,20 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
       club.my_role === "PRESIDENT" ||
       club.my_role === "VICE_PRESIDENT");
 
-  const fetchClub = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await api.clubs.get(slug);
-      setClub(data);
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.detail);
-      } else {
-        setError("Failed to load society details.");
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchClubPosts = useCallback(async () => {
-    if (!slug) return;
-    setPostsLoading(true);
-    try {
-      const res = await api.posts.getClubPosts(slug);
-      setClubPosts(res.posts);
-    } catch {
-      //
-    } finally {
-      setPostsLoading(false);
-    }
-  }, [slug]);
-
   useEffect(() => {
-    fetchClub();
-    fetchClubPosts();
-  }, [slug, fetchClubPosts]);
+    let active = true;
+    api.clubs.get(slug)
+      .then((data) => { if (active) setClub(data); })
+      .catch((err) => {
+        if (active) setError(err instanceof ApiError ? err.detail : "Unable to load society details.");
+      })
+      .finally(() => { if (active) setLoading(false); });
+    api.posts.getClubPosts(slug)
+      .then((data) => { if (active) setClubPosts(data.posts); })
+      .catch((err) => console.warn("Club posts unavailable", err))
+      .finally(() => { if (active) setPostsLoading(false); });
+    return () => { active = false; };
+  }, [slug]);
 
   // Open Edit Modal with current values
   const handleOpenEditModal = () => {
@@ -321,14 +292,14 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
         description: editDescription.trim(),
         logo_url: editLogoUrl ? editLogoUrl : null,
         banner_url: editBannerUrl ? editBannerUrl : null,
-        instagram_url: editInstagramUrl.trim() || undefined,
-        linkedin_url: editLinkedinUrl.trim() || undefined,
-        youtube_url: editYoutubeUrl.trim() || undefined,
-        website_url: editWebsiteUrl.trim() || undefined,
-        founded_in: editFoundedIn.trim() || undefined,
-        founded_by: editFoundedBy.trim() || undefined,
-        achievements: editAchievements.trim() || undefined,
-        faculty_coordinator_name: editFacultyName.trim() || undefined,
+        instagram_url: editInstagramUrl.trim() || null,
+        linkedin_url: editLinkedinUrl.trim() || null,
+        youtube_url: editYoutubeUrl.trim() || null,
+        website_url: editWebsiteUrl.trim() || null,
+        founded_in: editFoundedIn.trim() || null,
+        founded_by: editFoundedBy.trim() || null,
+        achievements: editAchievements.trim() || null,
+        faculty_coordinator_name: editFacultyName.trim() || null,
       });
 
       setClub(updated);
@@ -401,7 +372,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
       setCopiedShareLink(true);
       setTimeout(() => setCopiedShareLink(false), 2500);
     } catch {
-      //
+      alert("Could not copy the link. Copy it from the address bar.");
     }
   };
 
@@ -415,9 +386,11 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
     setTransferSuccess(null);
 
     try {
-      const updated = await api.clubs.transferPresidency(club.slug, transferUsername.trim());
+      const target = await api.clubs.resolveSuccessor(club.slug, transferUsername.trim());
+      if (!window.confirm("Transfer leadership to " + target.full_name + " (@" + target.username + ")?")) return;
+      const updated = await api.clubs.transferPresidency(club.slug, target.id);
       setClub(updated);
-      setTransferSuccess(`Presidency transferred successfully to @${transferUsername.trim()}!`);
+      setTransferSuccess(`Presidency transferred successfully to @${target.username}!`);
       setTimeout(() => {
         setShowTransferModal(false);
         setTransferSuccess(null);
@@ -482,17 +455,17 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
 
   if (loading) {
     return (
-      <AuthGuard>
+      <>
         <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-[#0B0F19]">
           <Loader2 className="h-8 w-8 animate-spin text-violet-500" />
         </div>
-      </AuthGuard>
+      </>
     );
   }
 
   if (error || !club) {
     return (
-      <AuthGuard>
+      <>
         <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F19] py-12 px-4">
           <div className="mx-auto max-w-lg text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 mb-4">
@@ -515,12 +488,12 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
             </div>
           </div>
         </div>
-      </AuthGuard>
+      </>
     );
   }
 
   return (
-    <AuthGuard>
+    <>
       <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F19] transition-colors pb-16">
         {/* Banner Area */}
         <div className="relative aspect-[16/7] sm:aspect-[21/9] min-h-[180px] sm:min-h-[240px] max-h-[340px] w-full bg-slate-950 overflow-hidden flex items-center justify-center">
@@ -611,9 +584,9 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
 
                 {/* Social Links */}
                 <div className="flex items-center gap-1">
-                  {club.instagram_url && (
+                  {safeLink(club.instagram_url, "instagram.com") && (
                     <a
-                      href={club.instagram_url}
+                      href={safeLink(club.instagram_url, "instagram.com")}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 hover:text-pink-600 dark:text-slate-300 dark:hover:text-pink-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
@@ -622,9 +595,9 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       <InstagramIcon className="h-4 w-4" />
                     </a>
                   )}
-                  {club.linkedin_url && (
+                  {safeLink(club.linkedin_url, "linkedin.com") && (
                     <a
-                      href={club.linkedin_url}
+                      href={safeLink(club.linkedin_url, "linkedin.com")}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
@@ -633,9 +606,9 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       <LinkedinIcon className="h-4 w-4" />
                     </a>
                   )}
-                  {club.youtube_url && (
+                  {safeLink(club.youtube_url, "youtube.com") && (
                     <a
-                      href={club.youtube_url}
+                      href={safeLink(club.youtube_url, "youtube.com")}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 hover:text-red-600 dark:text-slate-300 dark:hover:text-red-500 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
@@ -644,9 +617,9 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                       <YoutubeIcon className="h-4 w-4" />
                     </a>
                   )}
-                  {club.website_url && (
+                  {safeLink(club.website_url) && (
                     <a
-                      href={club.website_url}
+                      href={safeLink(club.website_url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 hover:text-violet-600 dark:text-slate-300 dark:hover:text-violet-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
@@ -1177,7 +1150,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                     <div className="flex items-center gap-3">
                       <div className="relative h-12 w-12 shrink-0 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         {editLogoUrl ? (
-                          <img
+                          <Image fill unoptimized
                             src={editLogoUrl}
                             alt="Logo"
                             className="h-full w-full object-cover"
@@ -1229,7 +1202,7 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
                     <div className="flex items-center gap-3">
                       <div className="relative h-12 w-18 shrink-0 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         {editBannerUrl ? (
-                          <img
+                          <Image fill unoptimized
                             src={editBannerUrl}
                             alt="Banner"
                             className="h-full w-full object-cover"
@@ -1776,6 +1749,6 @@ export default function ClubDetailPage({ params }: ClubPageProps) {
           onCropDone={handleCropDone}
         />
       </div>
-    </AuthGuard>
+    </>
   );
 }

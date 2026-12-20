@@ -15,6 +15,7 @@ if is_pooler:
     engine = create_engine(
         raw_db_url,
         pool_pre_ping=True,
+        hide_parameters=True,
         pool_size=5,
         max_overflow=5,
         pool_timeout=15,
@@ -25,6 +26,7 @@ else:
     engine = create_engine(
         raw_db_url,
         pool_pre_ping=True,
+        hide_parameters=True,
         pool_recycle=1800,
         pool_size=10,
         max_overflow=20,

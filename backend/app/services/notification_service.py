@@ -54,7 +54,6 @@ def create_notification(
         is_read=False,
     )
     db.add(notification)
-    db.commit()
     return notification
 
 
@@ -75,7 +74,6 @@ def delete_notification(
         query = query.where(Notification.post_id == post_id)
 
     db.execute(query)
-    db.commit()
 
 
 def get_user_notifications(user_id: int, page: int, page_size: int, db: Session) -> dict:

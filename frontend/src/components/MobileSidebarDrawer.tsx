@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
@@ -35,21 +35,13 @@ interface MobileSidebarDrawerProps {
 }
 
 export function MobileSidebarDrawer({ isOpen, onClose }: MobileSidebarDrawerProps) {
-  const { user, logout } = useAuth();
+  const { user, logout, unreadMsgs, unreadNotifs } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const [unreadMsgs, setUnreadMsgs] = useState(0);
-  const [unreadNotifs, setUnreadNotifs] = useState(0);
   const [trendingTopics, setTrendingTopics] = useState<TrendingTopic[]>([]);
   const [suggestions, setSuggestions] = useState<UserProfile[]>([]);
-  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(true);
 
   // Lock body scroll when drawer is open
   useEffect(() => {
@@ -81,23 +73,18 @@ export function MobileSidebarDrawer({ isOpen, onClose }: MobileSidebarDrawerProp
     let isMounted = true;
 
     async function loadDrawerData() {
-      setLoadingSuggestions(true);
       try {
-        const [msgRes, notifRes, trendingRes, suggestRes] = await Promise.allSettled([
-          api.messages.getUnreadCount(),
-          api.notifications.getUnreadCount(),
+        const [trendingRes, suggestRes] = await Promise.allSettled([
           api.posts.getTrendingTopics(5),
           api.users.getSuggestions(4),
         ]);
 
         if (!isMounted) return;
 
-        if (msgRes.status === "fulfilled") setUnreadMsgs(msgRes.value.unread_count || 0);
-        if (notifRes.status === "fulfilled") setUnreadNotifs(notifRes.value.unread_count || 0);
         if (trendingRes.status === "fulfilled") setTrendingTopics(trendingRes.value || []);
         if (suggestRes.status === "fulfilled") setSuggestions(suggestRes.value || []);
-      } catch {
-        // Silently catch error
+      } catch (error) {
+        console.warn("MobileSidebarDrawer operation failed", error);
       } finally {
         if (isMounted) setLoadingSuggestions(false);
       }
@@ -120,12 +107,12 @@ export function MobileSidebarDrawer({ isOpen, onClose }: MobileSidebarDrawerProp
             : peer
         )
       );
-    } catch {
-      // Silently handle follow error
+    } catch (error) {
+      console.warn("MobileSidebarDrawer operation failed", error);
     }
   };
 
-  if (!isOpen || !user || !mounted) return null;
+  if (!isOpen || !user) return null;
 
   return createPortal(
     <div className="fixed inset-0 z-[9999] lg:hidden flex">

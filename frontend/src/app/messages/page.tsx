@@ -8,7 +8,6 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { Conversation, DirectMessage } from "@/types";
 import { api } from "@/lib/api";
-import { AuthGuard } from "@/components/AuthGuard";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { ChatMessageContent } from "@/components/ChatMessageContent";
 import {
@@ -56,29 +55,33 @@ function MessagesContent() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConv, setActiveConv] = useState<Conversation | null>(null);
   const [messages, setMessages] = useState<DirectMessage[]>([]);
-  const [inputText, setInputText] = useState("");
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const inputText = activeConv ? drafts[activeConv.id] ?? "" : "";
+  const setInputText = (text: string) => {
+    if (activeConv) setDrafts((prev) => ({ ...prev, [activeConv.id]: text }));
+  };
+  const [hasOlder, setHasOlder] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [hasMoreChats, setHasMoreChats] = useState(false);
+  const [loadingMoreChats, setLoadingMoreChats] = useState(false);
+  const pageRef = useRef(1);
   const [searchQuery, setSearchQuery] = useState("");
   const [loadingConvs, setLoadingConvs] = useState(true);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [dmTab, setDmTab] = useState<"following" | "requests">("following");
-  const [soundOn, setSoundOn] = useState(true);
+  const [soundOn, setSoundOn] = useState(isSoundEnabled);
   const [inChatSearchOpen, setInChatSearchOpen] = useState(false);
   const [inChatSearchQuery, setInChatSearchQuery] = useState("");
   const [copiedId, setCopiedId] = useState<number | null>(null);
-  const [selectedMsgId, setSelectedMsgId] = useState<number | null>(null);
   const [activeMsgAction, setActiveMsgAction] = useState<DirectMessage | null>(null);
-  const [mounted, setMounted] = useState(false);
   const [msgIdToUnsend, setMsgIdToUnsend] = useState<number | null>(null);
   const [isUnsending, setIsUnsending] = useState(false);
   const [showBlockModal, setShowBlockModal] = useState(false);
   const [isBlocking, setIsBlocking] = useState(false);
   const [pressingMsgId, setPressingMsgId] = useState<number | null>(null);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -89,16 +92,13 @@ function MessagesContent() {
   const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const activeConvRef = useRef<Conversation | null>(null);
-  activeConvRef.current = activeConv;
+  useEffect(() => { activeConvRef.current = activeConv; }, [activeConv]);
 
   const maxKnownMsgIdRef = useRef<number>(0);
   const isConversationsInitializedRef = useRef<boolean>(false);
   const fetchSeqRef = useRef<number>(0);
   const isSendingRef = useRef<boolean>(false);
 
-  useEffect(() => {
-    setSoundOn(isSoundEnabled());
-  }, []);
 
   const toggleSound = () => {
     const next = !soundOn;
@@ -118,7 +118,8 @@ function MessagesContent() {
       const msgs = await api.messages.getMessages(convId);
 
       // If a newer fetch or send operation has started, drop this stale response!
-      if (seq !== fetchSeqRef.current) return;
+      if (seq !== fetchSeqRef.current || convId !== currentConvIdRef.current) return;
+      if (isInitial || msgs.length < 50) setHasOlder(msgs.length === 50);
       
       // Check for incoming new messages during polling
       if (!isInitial && msgs.length > 0) {
@@ -153,41 +154,29 @@ function MessagesContent() {
                     id: newest.id,
                     sender_id: newest.sender_id,
                     content: newest.content,
-                    is_read: true,
+                    is_read: newest.is_read,
                     created_at: newest.created_at,
                   },
                   last_message_at: newest.created_at,
-                  unread_count: 0,
                 }
               : c
           )
         );
       }
 
-      // Preserve any in-flight optimistic messages (id < 0) so they never vanish
       setMessages((prev) => {
-        const pending = prev.filter((m) => m.id < 0);
-        if (pending.length === 0) return msgs;
-        const stillPending = pending.filter(
-          (opt) =>
-            !msgs.some(
-              (m) =>
-                m.id === opt.id ||
-                (m.sender_id === opt.sender_id &&
-                  m.content === opt.content &&
-                  Math.abs(new Date(m.created_at).getTime() - new Date(opt.created_at).getTime()) < 30000)
-            )
-        );
-        return [...msgs, ...stillPending];
+        if (isInitial || msgs.length < 50) return msgs;
+        const first = prev.findIndex((m) => m.id === msgs[0]?.id && m.conversation_id === convId);
+        return first > 0 ? [...prev.slice(0, first), ...msgs] : msgs;
       });
 
       if (isInitial) {
         setTimeout(() => scrollToBottom(false), 50);
       }
     } catch (err) {
-      console.error("Failed to load messages:", err);
+      if (currentConvIdRef.current === convId) setError(err instanceof Error ? err.message : "Cannot load messages.");
     } finally {
-      if (isInitial) setLoadingMessages(false);
+      if (isInitial && currentConvIdRef.current === convId) setLoadingMessages(false);
     }
   }, [user?.id]);
 
@@ -237,15 +226,13 @@ function MessagesContent() {
         maxKnownMsgIdRef.current = Math.max(maxKnownMsgIdRef.current, highestMsgId);
       }
 
-      // If active conversation is open, keep its local unread count 0
-      const adjustedList = convList.map((c) =>
-        currentConvIdRef.current && c.id === currentConvIdRef.current
-          ? { ...c, unread_count: 0 }
-          : c
-      );
-
-      setConversations(adjustedList);
-      return adjustedList;
+      if (pageRef.current === 1) setHasMoreChats(convList.length === 50);
+      setConversations((prev) => {
+        if (pageRef.current === 1) return convList;
+        const ids = new Set(convList.map((c) => c.id));
+        return [...convList, ...prev.filter((c) => !ids.has(c.id))];
+      });
+      return convList;
     } catch (err) {
       console.error("Failed to fetch conversations:", err);
       return [];
@@ -271,7 +258,6 @@ function MessagesContent() {
         const targetId = parseInt(idParam, 10);
         const found = convList.find((c) => c.id === targetId);
         if (found) {
-          currentConvIdRef.current = found.id;
           setActiveConv(found);
           if (found.participant.is_following === false) {
             setDmTab("requests");
@@ -284,7 +270,6 @@ function MessagesContent() {
         try {
           const conv = await api.messages.startConversation(userParam);
           if (!isMounted) return;
-          currentConvIdRef.current = conv.id;
           setActiveConv(conv);
           if (conv.participant.is_following === false) {
             setDmTab("requests");
@@ -340,43 +325,85 @@ function MessagesContent() {
     };
   }, [user, fetchConversations]);
 
+  const activeId = activeConv?.id;
   // When active conversation changes
   useEffect(() => {
-    if (!activeConv) {
-      currentConvIdRef.current = null;
-      return;
-    }
-
-    const isDifferentConv = currentConvIdRef.current !== activeConv.id;
-    currentConvIdRef.current = activeConv.id;
-
-    fetchActiveMessages(activeConv.id, isDifferentConv);
-    textareaRef.current?.focus();
-
-    // Silently mark unread as 0 locally
-    setConversations((prev) =>
-      prev.map((c) => (c.id === activeConv.id && c.unread_count > 0 ? { ...c, unread_count: 0 } : c))
-    );
-
-    // Sync notification badges in navbar & mobile nav immediately
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("campusconnect-unread-update"));
-    }
-
-    // Poll for new messages every 4 seconds in the active conversation (skip while sending)
+    currentConvIdRef.current = activeId ?? null;
+    latestMessageIdRef.current = null;
+    if (!activeId) return;
+    const start = setTimeout(() => {
+      setError(null);
+      setInChatSearchQuery("");
+      fetchActiveMessages(activeId, true);
+      textareaRef.current?.focus();
+    }, 0);
     const interval = setInterval(() => {
-      if (typeof document !== "undefined" && document.hidden) return;
-      if (isSendingRef.current) return;
-      fetchActiveMessages(activeConv.id, false);
+      if (!document.hidden && !isSendingRef.current) fetchActiveMessages(activeId);
     }, 4000);
+    return () => {
+      clearTimeout(start);
+      clearInterval(interval);
+      currentConvIdRef.current = null;
+    };
+  }, [activeId, fetchActiveMessages]);
 
-    return () => clearInterval(interval);
-  }, [activeConv?.id, fetchActiveMessages]);
-
-  // Scroll to bottom when message list expands
+  const thread = messages.filter((m) => m.conversation_id === activeId);
+  const latestId = thread.at(-1)?.id;
   useEffect(() => {
-    scrollToBottom(true);
-  }, [messages.length]);
+    if (latestId) scrollToBottom(true);
+  }, [latestId]);
+
+  useEffect(() => {
+    if (!activeId) return;
+    const acknowledge = async () => {
+      if (document.hidden) return;
+      const unread = messages.filter((m) => m.conversation_id === activeId && m.receiver_id === user?.id &&
+        !m.is_read && m.content.toLowerCase().includes(inChatSearchQuery.trim().toLowerCase()));
+      if (!unread.length) return;
+      const ids = unread.slice(0, 50).map((m) => m.id);
+      try {
+        await api.messages.markRead(activeId, ids);
+        setMessages((prev) => prev.map((m) => ids.includes(m.id) ? { ...m, is_read: true } : m));
+        setConversations((prev) => prev.map((conv) => conv.id === activeId
+          ? { ...conv, unread_count: Math.max(0, conv.unread_count - ids.length) } : conv));
+        window.dispatchEvent(new Event("campusconnect-unread-update"));
+      } catch (err) {
+        console.warn("Read receipts unavailable", err);
+      }
+    };
+    acknowledge();
+    document.addEventListener("visibilitychange", acknowledge);
+    return () => document.removeEventListener("visibilitychange", acknowledge);
+  }, [activeId, messages, user?.id, inChatSearchQuery]);
+
+  const loadOlder = async () => {
+    if (!activeId || !thread.length) return;
+    setLoadingOlder(true);
+    try {
+      const older = await api.messages.getMessages(activeId, thread[0].id);
+      if (currentConvIdRef.current !== activeId) return;
+      setHasOlder(older.length === 50);
+      setMessages((prev) => [...older, ...prev]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Cannot load earlier messages.");
+    } finally {
+      setLoadingOlder(false);
+    }
+  };
+
+  const loadMoreChats = async () => {
+    setLoadingMoreChats(true);
+    try {
+      const next = await api.messages.getConversations(pageRef.current + 1);
+      pageRef.current++;
+      setHasMoreChats(next.length === 50);
+      setConversations((prev) => [...prev, ...next.filter((c) => !prev.some((p) => p.id === c.id))]);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Cannot load more chats.");
+    } finally {
+      setLoadingMoreChats(false);
+    }
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setInputText(e.target.value);
@@ -387,7 +414,7 @@ function MessagesContent() {
   // 0ms Latency Optimistic Send
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeConv || !inputText.trim()) return;
+    if (!activeConv || !inputText.trim() || activeConv.blocked_by_me || isSendingRef.current) return;
 
     // Invalidate any in-flight background polls and pause active chat poll
     fetchSeqRef.current++;
@@ -413,7 +440,7 @@ function MessagesContent() {
     };
 
     // Instant 0ms UI update
-    setMessages((prev) => [...prev, optimisticMsg]);
+    setMessages((prev) => [...prev.filter((m) => m.conversation_id === activeConv.id), optimisticMsg]);
     playMessageSentSound();
 
     // Optimistically update conversation snippet in left list
@@ -437,6 +464,7 @@ function MessagesContent() {
 
     try {
       const newMsg = await api.messages.sendMessage(activeConv.id, textToSend);
+      if (activeConv.id !== currentConvIdRef.current) return;
       latestMessageIdRef.current = newMsg.id;
       maxKnownMsgIdRef.current = Math.max(maxKnownMsgIdRef.current, newMsg.id);
 
@@ -472,10 +500,10 @@ function MessagesContent() {
         )
       );
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to send message.");
+      if (activeConv.id === currentConvIdRef.current) setError(err instanceof Error ? err.message : "Failed to send message.");
       // Rollback failed optimistic message
       setMessages((prev) => prev.filter((m) => m.id !== tempId));
-      setInputText(textToSend); // Restore unsent message
+      setDrafts((prev) => ({ ...prev, [activeConv.id]: prev[activeConv.id] || textToSend }));
     } finally {
       isSendingRef.current = false;
     }
@@ -491,7 +519,6 @@ function MessagesContent() {
     try {
       await api.messages.deleteMessage(msgIdToUnsend);
       setMessages((prev) => prev.filter((m) => m.id !== msgIdToUnsend));
-      setSelectedMsgId(null);
       setMsgIdToUnsend(null);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to unsend message.");
@@ -500,12 +527,16 @@ function MessagesContent() {
     }
   };
 
-  const handleCopyText = (msgId: number, text: string) => {
-    navigator.clipboard.writeText(text);
+  const handleCopyText = async (msgId: number, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      setError("Clipboard unavailable. Check browser permissions.");
+      return;
+    }
     setCopiedId(msgId);
     setTimeout(() => {
       setCopiedId(null);
-      setSelectedMsgId(null);
     }, 1800);
   };
 
@@ -524,7 +555,7 @@ function MessagesContent() {
       if (typeof navigator !== "undefined" && navigator.vibrate) {
         try {
           navigator.vibrate(35);
-        } catch {}
+        } catch (err) { console.warn("Vibration unavailable", err); }
       }
       setActiveMsgAction(msg);
       setPressingMsgId(null);
@@ -569,9 +600,10 @@ function MessagesContent() {
     if (!activeConv) return;
     setIsBlocking(true);
     try {
-      await api.messages.blockUser(activeConv.participant.username);
+      if (activeConv.blocked_by_me) await api.messages.unblockUser(activeConv.participant.username);
+      else await api.messages.blockUser(activeConv.participant.username);
       setShowBlockModal(false);
-      setActiveConv(null);
+      setActiveConv({ ...activeConv, blocked_by_me: !activeConv.blocked_by_me });
       fetchConversations();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to block user.");
@@ -628,10 +660,10 @@ function MessagesContent() {
   };
 
   const visibleMessages = inChatSearchQuery.trim()
-    ? messages.filter((m) =>
+    ? thread.filter((m) =>
         m.content.toLowerCase().includes(inChatSearchQuery.toLowerCase())
       )
-    : messages;
+    : thread;
 
   return (
     <div
@@ -815,6 +847,11 @@ function MessagesContent() {
                 );
               })
             )}
+            {hasMoreChats && (
+              <button className="min-h-11 w-full text-sm font-semibold text-blue-600 dark:text-blue-400" onClick={loadMoreChats} disabled={loadingMoreChats}>
+                {loadingMoreChats ? "Loading..." : "Load more chats"}
+              </button>
+            )}
           </div>
         </div>
 
@@ -950,7 +987,7 @@ function MessagesContent() {
                           className="w-full flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                         >
                           <Ban className="h-3.5 w-3.5" />
-                          <span>Block User</span>
+                          <span>{activeConv.blocked_by_me ? "Unblock" : "Block"} User</span>
                         </button>
                       </div>
                     )}
@@ -988,7 +1025,7 @@ function MessagesContent() {
               )}
 
               {/* Message Request / Follow Back Banner */}
-              {activeConv.participant.is_following === false && (
+              {!activeConv.blocked_by_me && activeConv.participant.is_following === false && (
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900/60 px-4 py-3 shrink-0">
                   <div className="flex items-center gap-2">
                     <UserPlus className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
@@ -1034,6 +1071,11 @@ function MessagesContent() {
 
               {/* Message List - Single Pure Scroll Container */}
               <div className="flex-1 overflow-y-auto p-3 sm:p-4 overscroll-contain">
+                {hasOlder && !loadingMessages && thread.length > 0 && (
+                  <button className="min-h-11 w-full text-sm font-semibold text-blue-600 dark:text-blue-400" onClick={loadOlder} disabled={loadingOlder}>
+                    {loadingOlder ? "Loading..." : "Load earlier messages"}
+                  </button>
+                )}
                 {loadingMessages ? (
                   <div className="flex h-48 items-center justify-center">
                     <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
@@ -1240,13 +1282,14 @@ function MessagesContent() {
                       handleSendMessage(e);
                     }
                   }}
-                  placeholder="Type a message..."
+                  disabled={activeConv.blocked_by_me}
+                  placeholder={activeConv.blocked_by_me ? "Unblock from the chat menu to send messages" : "Type a message..."}
                   maxLength={2000}
                   className="flex-1 max-h-32 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 overflow-y-auto leading-relaxed"
                 />
                 <button
                   type="submit"
-                  disabled={!inputText.trim()}
+                  disabled={!inputText.trim() || activeConv.blocked_by_me}
                   className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-40 mb-0.5"
                   aria-label="Send message"
                 >
@@ -1270,7 +1313,7 @@ function MessagesContent() {
           )}
         </div>
         {/* Mobile Message Actions Bottom Sheet (Portal) */}
-        {mounted && activeMsgAction && createPortal(
+        {activeMsgAction && createPortal(
           <div
             className="fixed inset-0 z-[80] flex flex-col justify-end bg-black/60 backdrop-blur-xs p-3 sm:hidden animate-in fade-in duration-150"
             onClick={() => setActiveMsgAction(null)}
@@ -1345,12 +1388,11 @@ function MessagesContent() {
         {/* Block User Custom Modal */}
         <ConfirmModal
           isOpen={showBlockModal}
-          title={`Block @${activeConv?.participant.username}?`}
-          message="They will no longer be able to send you direct messages or see your active status."
-          confirmText="Block User"
+          title={(activeConv?.blocked_by_me ? "Unblock @" : "Block @") + activeConv?.participant.username + "?"}
+          message={activeConv?.blocked_by_me ? "You can exchange messages again." : "You will no longer be able to exchange messages."}
+          confirmText={activeConv?.blocked_by_me ? "Unblock" : "Block"}
           cancelText="Cancel"
-          loadingText="Blocking..."
-          isDestructive
+          loadingText={activeConv?.blocked_by_me ? "Unblocking..." : "Blocking..."}
           isLoading={isBlocking}
           onConfirm={confirmBlock}
           onCancel={() => setShowBlockModal(false)}
@@ -1362,7 +1404,7 @@ function MessagesContent() {
 
 export default function MessagesPage() {
   return (
-    <AuthGuard>
+    <>
       <Suspense
         fallback={
           <div className="flex h-96 items-center justify-center">
@@ -1372,6 +1414,6 @@ export default function MessagesPage() {
       >
         <MessagesContent />
       </Suspense>
-    </AuthGuard>
+    </>
   );
 }

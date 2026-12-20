@@ -1,5 +1,5 @@
 from datetime import datetime, UTC
-from sqlalchemy import Integer, String, Text, Boolean, DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy import Integer, Text, Boolean, DateTime, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.session import Base
 from typing import TYPE_CHECKING

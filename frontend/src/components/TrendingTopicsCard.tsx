@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { TrendingTopic } from "@/types";
-import { Flame, Hash, Loader2 } from "lucide-react";
+import { Flame, Loader2 } from "lucide-react";
 
 interface TrendingTopicsCardProps {
   activeTag?: string | null;
@@ -25,8 +25,8 @@ export function TrendingTopicsCard({ activeTag, limit = 6 }: TrendingTopicsCardP
         if (isMounted) {
           setTopics(data);
         }
-      } catch {
-        // Silently catch and fallback to empty state
+      } catch (error) {
+        console.warn("TrendingTopicsCard operation failed", error);
       } finally {
         if (isMounted) {
           setLoading(false);

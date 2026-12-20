@@ -13,6 +13,7 @@ class User(Base):
     full_name: Mapped[str] = mapped_column(unique=False)
     username: Mapped[str] = mapped_column(String(30), index=True, unique=True)
     college_email: Mapped[str] = mapped_column(String(100), unique=True)
+    session_version: Mapped[int] = mapped_column(default=0, nullable=False)
     hashed_password: Mapped[str] = mapped_column(unique=False)
     bio: Mapped[str | None] = mapped_column(nullable=True)
     profile_picture: Mapped[str | None] = mapped_column(nullable=True)

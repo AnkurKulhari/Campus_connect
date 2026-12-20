@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useState } from "react";
 
 type Theme = "dark" | "light";
 
@@ -17,25 +17,9 @@ const ThemeContext = createContext<ThemeContextType>({
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("dark");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    try {
-      const stored = localStorage.getItem("campusconnect_theme") as Theme | null;
-      if (stored === "light" || stored === "dark") {
-        setThemeState(stored);
-        applyTheme(stored);
-      } else {
-        // Default to dark mode
-        setThemeState("dark");
-        applyTheme("dark");
-      }
-    } catch {
-      applyTheme("dark");
-    }
-  }, []);
+  const [theme, setThemeState] = useState<Theme>(() =>
+    document.documentElement.classList.contains("dark") ? "dark" : "light"
+  );
 
   const applyTheme = (t: Theme) => {
     if (typeof document === "undefined") return;
@@ -52,7 +36,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     applyTheme(newTheme);
     try {
       localStorage.setItem("campusconnect_theme", newTheme);
-    } catch {}
+    } catch (error) {
+      console.warn("Could not save theme", error);
+    }
   };
 
   const toggleTheme = () => {

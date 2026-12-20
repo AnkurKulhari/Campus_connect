@@ -1,11 +1,18 @@
 import json
 import logging
+import ssl
 import urllib.request
 import urllib.error
+
+import certifi
 
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+
+# Python.org macOS installs can have an empty default certificate store.
+_tls = ssl.create_default_context()
+_tls.load_verify_locations(cafile=certifi.where())
 
 
 def send_via_brevo(to_email: str, otp: str) -> bool:
@@ -52,15 +59,13 @@ def send_via_brevo(to_email: str, otp: str) -> bool:
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=10) as response:
+        with urllib.request.urlopen(req, timeout=10, context=_tls) as response:
             if response.status in (200, 201):
-                logger.info("✅ Verification OTP email successfully delivered to %s via Brevo", to_email)
                 return True
     except urllib.error.HTTPError as e:
-        error_body = e.read().decode("utf-8", errors="ignore")
-        logger.error("❌ Brevo API error (%s): %s", e.code, error_body)
+        logger.error("Brevo delivery failed (HTTP %s)", e.code)
     except Exception as e:
-        logger.error("❌ Brevo API request failed: %s", e)
+        logger.error("❌ Brevo API request failed: %s", type(e).__name__)
 
     return False
 
@@ -72,7 +77,7 @@ def send_via_resend(to_email: str, otp: str) -> bool:
         return False
 
     payload = json.dumps({
-        "from": "CampusConnect <onboarding@resend.dev>",
+        "from": f"CampusConnect <{settings.RESEND_FROM_EMAIL}>",
         "to": [to_email],
         "subject": "CampusConnect Email Verification",
         "html": f"""
@@ -96,19 +101,19 @@ def send_via_resend(to_email: str, otp: str) -> bool:
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=10) as response:
+        with urllib.request.urlopen(req, timeout=10, context=_tls) as response:
             if response.status in (200, 201):
-                logger.info("✅ Verification OTP email sent to %s via Resend", to_email)
                 return True
+    except urllib.error.HTTPError as exc:
+        logger.warning("Resend delivery failed (HTTP %s)", exc.code)
     except Exception as e:
-        logger.warning("Resend API failed: %s", e)
+        logger.warning("Resend API failed: %s", type(e).__name__)
 
     return False
 
 
 def send_otp_email(to_email: str, otp: str):
     """Primary entry point for OTP delivery across all auth flows."""
-    logger.info("🔑 [OTP Verification] Generated code for %s: %s", to_email, otp)
 
     # 1. Primary: Brevo HTTP REST API (port 443 HTTPS)
     if send_via_brevo(to_email, otp):
@@ -118,7 +123,4 @@ def send_otp_email(to_email: str, otp: str):
     if send_via_resend(to_email, otp):
         return
 
-    logger.warning(
-        "⚠️ Email delivery failed for %s. Code is saved in Supabase pending_registration table: %s",
-        to_email, otp
-    )
+    logger.warning("OTP delivery failed with all configured providers")

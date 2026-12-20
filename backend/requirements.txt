@@ -4,6 +4,7 @@ annotated-types==0.8.0
 anyio==4.14.2
 argon2-cffi==25.1.0
 argon2-cffi-bindings==25.1.0
+certifi==2026.07.22
 click==8.4.2
 cryptography==49.0.0
 email-validator==2.3.0
@@ -27,7 +28,7 @@ typing-inspection==0.4.2
 typing_extensions==4.16.0
 uvicorn==0.51.0
 cloudinary==1.44.0
+numpy==2.5.4
 nudenet==3.4.2
 onnxruntime==1.23.2
 pillow==13.0.0
-pytesseract==0.3.13

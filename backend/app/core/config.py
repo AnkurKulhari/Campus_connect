@@ -1,21 +1,28 @@
+from typing import Literal
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/campus_connect"
 
-    SECRET_KEY: str = "campus-connect-production-secret-key-change-in-production"
+    SECRET_KEY: str = Field(min_length=32, repr=False)
 
-    ALGORITHM: str = "HS256"
+    @field_validator("SECRET_KEY")
+    @classmethod
+    def require_secret(cls, value: str) -> str:
+        if len(value.strip()) < 32 or value.startswith(("your-super-", "campus-connect-production-secret-")):
+            raise ValueError("Set a fresh random SECRET_KEY.")
+        return value
+
+    ALGORITHM: Literal["HS256"] = "HS256"
 
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 10080  # 7 days
 
-    SMTP_HOST: str = "smtp.gmail.com"
-    SMTP_PORT: int = 587
     SMTP_USERNAME: str = ""
-    SMTP_PASSWORD: str = ""
 
     RESEND_API_KEY: str = ""
+    RESEND_FROM_EMAIL: str = "onboarding@resend.dev"
     BREVO_API_KEY: str = ""
 
     CLOUDINARY_CLOUD_NAME: str = ""
@@ -46,6 +53,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(
         env_file=".env",
+        hide_input_in_errors=True,
         extra="ignore"
     )
 

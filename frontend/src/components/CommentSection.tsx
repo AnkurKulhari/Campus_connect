@@ -74,7 +74,7 @@ export function CommentSection({
           onCommentCountChangeRef.current?.(data.total);
         }
       })
-      .catch(() => {})
+      .catch((err) => console.warn("Comments unavailable", err))
       .finally(() => {
         if (isMounted) setLoading(false);
       });
@@ -84,12 +84,18 @@ export function CommentSection({
     };
   }, [postId]);
 
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 10000);
+    return () => clearInterval(timer);
+  }, []);
+
   const canEditComment = (comment: OptimisticComment) => {
     if (!user || user.username !== comment.author.username) return false;
     if (comment.status === "posting" || comment.status === "failed") return false;
     const createdTime = new Date(comment.created_at).getTime();
     if (isNaN(createdTime)) return false;
-    const diffMs = Date.now() - createdTime;
+    const diffMs = now - createdTime;
     return diffMs <= 2 * 60 * 1000; // Comments can only be edited within 2 minutes of posting
   };
 

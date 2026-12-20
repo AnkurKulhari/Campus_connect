@@ -44,7 +44,7 @@ class ClubUpdateRequest(BaseModel):
 
 class ClubMemberAddRequest(BaseModel):
     username: str = Field(..., description="Username of verified student to add to core team")
-    role: str = Field(default="CORE", description="Role: VICE_PRESIDENT, LEAD, CORE, MEMBER")
+    role: Literal["VICE_PRESIDENT", "LEAD", "CORE", "MEMBER"] = "CORE"
     title: str | None = Field(default=None, max_length=100, description="Display title like 'Vice President' or 'Tech Head'")
 
 
@@ -97,12 +97,7 @@ class ClubResponse(BaseModel):
 
 
 class TransferPresidencyRequest(BaseModel):
-    new_president_username: str = Field(
-        ...,
-        min_length=2,
-        max_length=50,
-        description="Username or roll number of the verified student taking over as President",
-    )
+    new_president_id: int = Field(gt=0)
 
 
 class ClubReportCreate(BaseModel):

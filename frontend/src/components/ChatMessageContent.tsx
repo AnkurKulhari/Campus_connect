@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { ChatPostPreview } from "./ChatPostPreview";
 
 interface ChatMessageContentProps {

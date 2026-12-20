@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator, Field
 from datetime import datetime
 
 
@@ -86,8 +86,8 @@ class PaginatedPostsResponse(BaseModel):
 
 
 class PostReportCreate(BaseModel):
-    reason: str
-    details: str | None = None
+    reason: str = Field(min_length=1, max_length=100)
+    details: str | None = Field(None, max_length=1000)
 
 
 class PostReportResponse(BaseModel):

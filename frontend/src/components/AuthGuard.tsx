@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { Loader2 } from "lucide-react";
 
@@ -33,4 +33,10 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   }
 
   return <>{children}</>;
+}
+
+export function CampusWall({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  if (["/", "/login", "/register", "/forgot-password"].includes(path)) return children;
+  return <AuthGuard>{children}</AuthGuard>;
 }

@@ -1,25 +1,17 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ShieldCheck,
   GraduationCap,
-  Users,
   MessageSquare,
   Sparkles,
   Lock,
   ArrowRight,
   CheckCircle2,
   School,
-  Flame,
-  FileText,
   Briefcase,
-  KeyRound,
-  ShieldAlert,
   ChevronRight,
-  TrendingUp,
 } from "lucide-react";
 
 export function LandingPage() {
@@ -184,7 +176,7 @@ export function LandingPage() {
                 <div className="font-bold text-xs text-slate-900 dark:text-white">Ankur Kulhari</div>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400">Software Engineer @ Tech</div>
                 <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                  "Open to reviewing resumes and providing referrals for 2026 batch CSE & IT students."
+                  &quot;Open to reviewing resumes and providing referrals for 2026 batch CSE & IT students.&quot;
                 </p>
               </div>
 

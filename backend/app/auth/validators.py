@@ -1,3 +1,4 @@
+from datetime import datetime, UTC
 from fastapi import HTTPException
 import re
 
@@ -34,6 +35,8 @@ def validate_password(password: str):
 
 def validate_username(username: str):
     clean_username = username.strip().lower()
+    if clean_username.isdigit():
+        raise HTTPException(400, "Include a letter or underscore to distinguish your username from a roll number.")
     if len(clean_username) < 3:
         raise HTTPException(status_code=400,detail="Username must be at least 3 characters long.")
 
@@ -69,7 +72,7 @@ def validate_email(college_email: str):
             detail="College email must end with '@ipec.org.in' (e.g. 2300300100032@ipec.org.in)."
         )
 
-    if not local_part.isdigit():
+    if not local_part.isascii() or not local_part.isdigit():
         raise HTTPException(
             status_code=400,
             detail="College email must contain your numeric student ID or roll number (e.g. 592603@ipec.org.in or 2100300100045@ipec.org.in)."
@@ -97,3 +100,48 @@ def validate_email(college_email: str):
                 "(e.g. 592603@ipec.org.in for 1st/2nd years or 2100300100045@ipec.org.in for seniors)."
             )
         )
+
+def validate_standing(email: str, roll: str, course: str, year: str, year_back: bool) -> None:
+    validate_email(email)
+    validate_email(f"{roll}@ipec.org.in")
+    student_id = email.split("@")[0]
+    if student_id != roll and len(student_id) > 7:
+        raise HTTPException(400, "Use the roll number from your college email.")
+    years = ["1st Year", "2nd Year", "3rd Year", "4th Year"]
+    duration = 4 if course == "B.Tech" else 2
+    if len(student_id) <= 7 and year not in years[:2]:
+        raise HTTPException(400, "Use your university roll number and college email for senior or alumni registration.")
+    if len(roll) <= 7:
+        if roll != student_id:
+            raise HTTPException(400, "Use the student ID from your college email.")
+        return
+    now = datetime.now(UTC)
+    standing = now.year - (now.month < 7) - (2000 + int(roll[:2])) + 1
+    if year == "Alumni":
+        if standing > duration and (len(roll) == 10 and roll[2:5] == "030" or
+                                     len(roll) == 13 and roll[2:6] == "0030"):
+            return
+    elif year in years[:duration]:
+        claimed = years.index(year) + 1
+        if claimed >= 3 and not (len(roll) == 13 and roll[2:6] == "0030"):
+            raise HTTPException(400, "Use the 13-digit AKTU roll number on your ID.")
+        if (claimed == standing and not year_back) or (year_back and claimed < standing):
+            return
+    raise HTTPException(400, "Check your admission batch, course, year and year-back selection.")
+
+
+def validate_link(value: str | None, domain: str | None = None) -> str | None:
+    from urllib.parse import urlsplit
+
+    if not value:
+        return None
+    try:
+        url = urlsplit(value.strip())
+        if (url.scheme == "https" and url.hostname and not url.username and not url.password
+                and url.port in (None, 443) and "\\" not in value
+                and (not domain or url.hostname in (domain, "www." + domain))):
+            return url._replace(netloc=url.hostname.removeprefix("www.") if domain else url.hostname,
+                                path=url.path or "/").geturl()
+    except ValueError as exc:
+        raise HTTPException(400, "Enter a valid HTTPS link.") from exc
+    raise HTTPException(400, f"Enter an HTTPS link to {domain or 'a valid website'}.")

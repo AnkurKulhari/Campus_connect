@@ -1,56 +1,27 @@
-import time
-import logging
-from collections import defaultdict
+import hmac
+from datetime import datetime, timedelta, UTC
 from fastapi import Request, HTTPException
+from sqlalchemy import delete, func, select
 
-logger = logging.getLogger(__name__)
-
-# In-memory sliding window history: { "action:ip": [timestamp1, timestamp2, ...] }
-_REQUEST_HISTORY: dict[str, list[float]] = defaultdict(list)
-
-
-def get_client_ip(request: Request) -> str:
-    """Extracts client IP, respecting proxy headers from Railway / Cloudflare."""
-    forwarded = request.headers.get("X-Forwarded-For")
-    if forwarded:
-        # First IP in list is the original client IP
-        return forwarded.split(",")[0].strip()
-    real_ip = request.headers.get("X-Real-IP")
-    if real_ip:
-        return real_ip.strip()
-    return request.client.host if request.client else "unknown"
+from app.core.config import settings
+from app.database.session import SessionLocal
+from app.models.auth_attempt import AuthAttempt
 
 
-def enforce_rate_limit(
-    request: Request,
-    action: str,
-    max_requests: int,
-    window_seconds: int,
-) -> None:
-    """
-    Server-side sliding window rate limiter.
-    Raises HTTPException 429 if the client IP exceeds max_requests within window_seconds.
-    """
-    client_ip = get_client_ip(request)
-    key = f"{action}:{client_ip}"
-    now = time.time()
-    cutoff = now - window_seconds
-
-    # Filter out entries older than window
-    history = [t for t in _REQUEST_HISTORY[key] if t > cutoff]
-
-    if len(history) >= max_requests:
-        oldest = history[0]
-        retry_after = max(1, int(oldest + window_seconds - now))
-        logger.warning(
-            f"Rate limit exceeded for action='{action}' from IP='{client_ip}'. "
-            f"Allowed {max_requests} per {window_seconds}s. Retry after {retry_after}s."
-        )
-        raise HTTPException(
-            status_code=429,
-            detail=f"Too many requests. Please wait {retry_after} seconds before trying again.",
-            headers={"Retry-After": str(retry_after)},
-        )
-
-    history.append(now)
-    _REQUEST_HISTORY[key] = history
+def enforce_rate_limit(request: Request, action: str, max_requests: int, window_seconds: int) -> None:
+    # Uvicorn resolves forwarded addresses only from explicitly configured proxies.
+    ip = request.client.host if request.client else "unknown"
+    digest = hmac.digest(settings.SECRET_KEY.encode(), f"limit:{action}:{ip}".encode(), "sha256")
+    key = int.from_bytes(digest[:8], signed=True)
+    # Keep failed attempts even if the request transaction rolls back.
+    with SessionLocal.begin() as db:
+        db.execute(select(func.pg_advisory_xact_lock(key)))
+        now = datetime.now(UTC)
+        db.execute(delete(AuthAttempt).where(AuthAttempt.expires_at <= now))
+        deadlines = db.scalars(select(AuthAttempt.expires_at).where(AuthAttempt.bucket == key)
+                               .order_by(AuthAttempt.expires_at).limit(max_requests)).all()
+        if len(deadlines) == max_requests:
+            retry = max(1, int((deadlines[0] - now).total_seconds()) + 1)
+            raise HTTPException(429, f"Too many attempts. Retry in {retry} seconds.",
+                                headers={"Retry-After": str(retry)})
+        db.add(AuthAttempt(bucket=key, expires_at=now + timedelta(seconds=window_seconds)))

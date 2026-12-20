@@ -1,3 +1,4 @@
+import logging
 import cloudinary
 import cloudinary.uploader
 from fastapi import HTTPException, UploadFile
@@ -43,7 +44,7 @@ def upload_media(file: UploadFile, folder: str = "campusconnect/posts") -> dict:
     resource_type = "video" if is_video else "image"
 
     # Read the file bytes and enforce size limit
-    contents = file.file.read()
+    contents = file.file.read(max_mb * 1024 * 1024 + 1)
     size_mb = len(contents) / (1024 * 1024)
     if size_mb > max_mb:
         raise HTTPException(
@@ -72,8 +73,8 @@ def upload_media(file: UploadFile, folder: str = "campusconnect/posts") -> dict:
                 if mod.get("status") == "rejected":
                     try:
                         cloudinary.uploader.destroy(result["public_id"], resource_type=resource_type)
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        logging.error("Rejected asset cleanup failed: %s", type(exc).__name__)
                     raise HTTPException(
                         status_code=400,
                         detail="Media rejected: File violates CampusConnect safety guidelines (explicit or prohibited content detected)."
@@ -81,7 +82,7 @@ def upload_media(file: UploadFile, folder: str = "campusconnect/posts") -> dict:
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Media upload failed: {str(e)}")
+        raise HTTPException(502, "Media upload failed. Please retry.") from e
 
     return {
         "url": result["secure_url"],
@@ -90,36 +91,18 @@ def upload_media(file: UploadFile, folder: str = "campusconnect/posts") -> dict:
     }
 
 
-def upload_media_bytes(
-    contents: bytes,
-    folder: str = "campusconnect/id_cards",
-    filename: str = "id_card.jpg"
-) -> dict:
-    """
-    Uploads raw image bytes to Cloudinary directly from server memory.
-    Used exclusively for uploading verified student ID cards after successful OTP verification.
-    """
+def upload_media_bytes(contents: bytes, token: str) -> str:
+    """Store verified evidence with authenticated delivery. Retries reuse the asset."""
+    import hashlib
     configure_cloudinary()
-    assert_safe_image(contents, filename)
-
+    asset = "campusconnect/id_cards/" + hashlib.sha256(token.encode()).hexdigest()
     try:
         result = cloudinary.uploader.upload(
-            contents,
-            folder=folder,
-            resource_type="image",
-            quality="auto",
-            fetch_format="auto",
+            contents, public_id=asset, resource_type="image", type="authenticated", overwrite=False,
         )
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"ID card storage upload failed: {str(e)}")
-
-    return {
-        "url": result["secure_url"],
-        "public_id": result["public_id"],
-        "media_type": "image",
-    }
+        return result["public_id"]
+    except Exception as exc:
+        raise HTTPException(502, "ID storage unavailable. Retry verification before the code expires.") from exc
 
 
 def delete_media(public_id: str, media_type: str = "image"):
@@ -128,5 +111,5 @@ def delete_media(public_id: str, media_type: str = "image"):
     resource_type = "video" if media_type == "video" else "image"
     try:
         cloudinary.uploader.destroy(public_id, resource_type=resource_type)
-    except Exception:
-        pass  # Best-effort deletion; don't crash if Cloudinary is unreachable
+    except Exception as exc:
+        logging.error("Asset cleanup failed: %s", type(exc).__name__)

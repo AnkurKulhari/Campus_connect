@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FollowUser } from "@/types";
@@ -8,19 +8,19 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { X, UserPlus, UserCheck, UserMinus, Loader2 } from "lucide-react";
 
-export function FollowListModal({
-  username,
-  type,
-  isOpen,
-  onClose,
-  onFollowerRemoved,
-}: {
+interface FollowListProps {
   username: string;
   type: "followers" | "following";
   isOpen: boolean;
   onClose: () => void;
   onFollowerRemoved?: (username: string) => void;
-}) {
+}
+
+export function FollowListModal(props: FollowListProps) {
+  return props.isOpen ? <OpenFollowList key={props.username + props.type} {...props} /> : null;
+}
+
+function OpenFollowList({ username, type, onClose, onFollowerRemoved }: FollowListProps) {
   const { user } = useAuth();
   const [users, setUsers] = useState<FollowUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,9 +30,6 @@ export function FollowListModal({
   const isOwner = Boolean(user && user.username === username);
 
   useEffect(() => {
-    if (!isOpen) return;
-
-    setLoading(true);
     const fetchList =
       type === "followers"
         ? api.users.getFollowers(username, 1, 50)
@@ -40,9 +37,9 @@ export function FollowListModal({
 
     fetchList
       .then((data) => setUsers(data.users))
-      .catch(() => {})
+      .catch((err) => console.warn("Cannot load followers", err))
       .finally(() => setLoading(false));
-  }, [username, type, isOpen]);
+  }, [username, type]);
 
   const handleToggle = async (targetUsername: string) => {
     try {
@@ -73,7 +70,6 @@ export function FollowListModal({
     }
   };
 
-  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">

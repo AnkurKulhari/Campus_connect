@@ -11,7 +11,7 @@ from app.services.notification_service import create_notification, delete_notifi
 
 def toggle_like(post_id: int, current_user: User, db: Session) -> dict:
     # Verify the post exists
-    post = db.scalar(select(Post).options(selectinload(Post.club)).where(Post.id == post_id))
+    post = db.scalar(select(Post).options(selectinload(Post.club)).where(Post.id == post_id, Post.is_hidden.is_(False)))
     if not post:
         raise HTTPException(status_code=404, detail="Post not found.")
 
@@ -22,7 +22,6 @@ def toggle_like(post_id: int, current_user: User, db: Session) -> dict:
     if existing_like:
         # Unlike
         db.delete(existing_like)
-        db.commit()
         delete_notification(
             recipient_id=post.user_id,
             sender_id=current_user.id,
@@ -30,13 +29,14 @@ def toggle_like(post_id: int, current_user: User, db: Session) -> dict:
             post_id=post.id,
             db=db,
         )
+        db.commit()
         liked = False
     else:
         # Like
         new_like = Like(user_id=current_user.id, post_id=post_id)
         db.add(new_like)
         try:
-            db.commit()
+            db.flush()
         except IntegrityError:
             # Race condition: duplicate like — treat as already liked
             db.rollback()
@@ -55,6 +55,7 @@ def toggle_like(post_id: int, current_user: User, db: Session) -> dict:
                 message=custom_msg,
                 db=db,
             )
+            db.commit()
             liked = True
 
     # Return fresh count

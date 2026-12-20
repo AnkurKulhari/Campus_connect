@@ -45,7 +45,9 @@ export function CreatePostBox({
 
   // Club identity switcher states
   const [manageableClubs, setManageableClubs] = useState<ClubManageable[]>([]);
-  const [selectedClub, setSelectedClub] = useState<ClubManageable | null>(fixedClub || null);
+  const submission = useRef<{ content: string; files: File[]; club?: number; id: string } | null>(null);
+  const [chosenClub, setSelectedClub] = useState<ClubManageable | null>(null);
+  const selectedClub = fixedClub ?? chosenClub;
   const [showIdentityMenu, setShowIdentityMenu] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -53,15 +55,12 @@ export function CreatePostBox({
   const lastSubmitTimeRef = useRef<number>(0);
 
   useEffect(() => {
-    if (fixedClub) {
-      setSelectedClub(fixedClub);
-      return;
-    }
+    if (fixedClub) return;
     if (!user || !user.is_id_verified) return;
     api.clubs
       .getMyManageable()
       .then((clubs) => setManageableClubs(clubs))
-      .catch(() => {});
+      .catch((err) => console.warn("Cannot load club identities", err));
   }, [user, fixedClub]);
 
   if (!user) return null;
@@ -191,11 +190,17 @@ export function CreatePostBox({
     setError(null);
 
     try {
+      const previous = submission.current;
+      if (!previous || previous.content !== content || previous.files !== files || previous.club !== selectedClub?.id) {
+        submission.current = { content, files, club: selectedClub?.id, id: crypto.randomUUID() };
+      }
       const newPost = await api.posts.create(
         content.trim() || null,
         files,
-        selectedClub ? selectedClub.id : null
+        selectedClub?.id ?? null,
+        submission.current!.id
       );
+      submission.current = null;
       setContent("");
       setFiles([]);
       previews.forEach((p) => URL.revokeObjectURL(p));

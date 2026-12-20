@@ -1,66 +1,38 @@
-import time
 import secrets
-import logging
-from typing import Optional
+import time
+from threading import Lock, Timer
+from fastapi import HTTPException
 
-logger = logging.getLogger(__name__)
-
-# Ephemeral in-memory store for ID card image bytes prior to OTP email verification
-# Structure: { token: { "bytes": bytes, "content_type": str, "expires_at": float } }
+CACHE_TTL_SECONDS = 900
+MAX_CACHE_BYTES = 64 * 1024 * 1024
 _CACHE: dict[str, dict] = {}
-CACHE_TTL_SECONDS = 900  # 15 minutes (matches OTP expiration window)
+_lock = Lock()
 
 
-def store_cached_id_card(
-    file_bytes: bytes,
-    content_type: str = "image/jpeg",
-    full_name: str = "",
-    roll_number: str = "",
-) -> str:
-    """
-    Stores ID card bytes in temporary server-side memory cache.
-    Binds the upload session to the verified student name and roll number.
-    Returns an unguessable opaque token (e.g. 'temp_id_...').
-    Does NOT upload to Cloudinary.
-    """
-    _purge_expired()
+def store_cached_id_card(file_bytes: bytes, full_name: str, roll_number: str, email: str, year: str, year_back: bool = False) -> str:
     token = f"temp_id_{secrets.token_urlsafe(24)}"
-    _CACHE[token] = {
-        "bytes": file_bytes,
-        "content_type": content_type,
-        "full_name": full_name.strip().lower(),
-        "roll_number": roll_number.strip(),
-        "expires_at": time.time() + CACHE_TTL_SECONDS,
-    }
-    logger.info(f"ID card stored in temporary memory cache with token '{token[:16]}...'")
+    with _lock:
+        if len(_CACHE) >= 128 or sum(len(item["bytes"]) for item in _CACHE.values()) + len(file_bytes) > MAX_CACHE_BYTES:
+            raise HTTPException(503, "Verification is busy. Please retry in a few minutes.")
+        expiry = Timer(CACHE_TTL_SECONDS, pop_cached_id_card, args=(token,))
+        expiry.daemon = True
+        _CACHE[token] = {"bytes": file_bytes, "identity": (full_name.strip().casefold(), roll_number, email, year, year_back),
+                         "expires_at": time.monotonic() + CACHE_TTL_SECONDS, "timer": expiry}
+        expiry.start()
     return token
 
 
-def get_cached_id_card(token: str) -> Optional[dict]:
-    """
-    Retrieves cached ID card payload if valid and unexpired.
-    """
-    _purge_expired()
-    item = _CACHE.get(token)
-    if not item:
-        return None
-    if item["expires_at"] < time.time():
-        _CACHE.pop(token, None)
-        return None
-    return item
+def get_cached_id_card(token: str, name: str, roll: str, email: str, year: str, year_back: bool = False) -> dict:
+    with _lock:
+        item = _CACHE.get(token)
+        if (not item or item["expires_at"] <= time.monotonic()
+                or item["identity"] != (name.strip().casefold(), roll, email, year, year_back)):
+            raise HTTPException(400, "Your document session expired or details changed. Upload your ID again.")
+        return item
 
 
-def pop_cached_id_card(token: str) -> Optional[dict]:
-    """
-    Retrieves and removes cached ID card bytes once OTP email verification succeeds.
-    """
-    _purge_expired()
-    return _CACHE.pop(token, None)
-
-
-def _purge_expired():
-    """Cleans up expired memory cache entries to prevent memory leaks."""
-    now = time.time()
-    expired = [k for k, v in _CACHE.items() if v.get("expires_at", 0) < now]
-    for k in expired:
-        _CACHE.pop(k, None)
+def pop_cached_id_card(token: str) -> None:
+    with _lock:
+        item = _CACHE.pop(token, None)
+        if item:
+            item["timer"].cancel()

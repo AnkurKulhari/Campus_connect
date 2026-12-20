@@ -1,4 +1,4 @@
-from sqlalchemy import String, DateTime, Integer, ForeignKey, Text, literal
+from sqlalchemy import String, DateTime, Integer, ForeignKey, Text, literal, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship, query_expression
 from datetime import datetime, UTC
 from app.database.session import Base
@@ -11,6 +11,9 @@ if TYPE_CHECKING:
 
 class Post(Base):
     __tablename__ = "posts"
+    __table_args__ = (UniqueConstraint("user_id", "submission_id", name="uq_post_submission"),)
+
+    submission_id: Mapped[str | None] = mapped_column(String(36))
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)

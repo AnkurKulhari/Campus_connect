@@ -24,7 +24,6 @@ import {
   User as UserIcon,
 } from "lucide-react";
 import { LinkedinIcon } from "@/components/icons/LinkedinIcon";
-import { SuccessModal } from "@/components/SuccessModal";
 import { checkImageSafety } from "@/lib/nsfw";
 
 const COURSE_OPTIONS = ["B.Tech", "MCA", "MBA", "M.Tech"];
@@ -91,7 +90,6 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   // Resend cooldown timer
   const [cooldown, setCooldown] = useState(0);
@@ -158,8 +156,8 @@ export default function RegisterPage() {
   const handleIdCardSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !e.target.files[0]) return;
     const file = e.target.files[0];
-    if (file.size > 15 * 1024 * 1024) {
-      setError("ID card image must be smaller than 15MB.");
+    if (file.size > 10 * 1024 * 1024) {
+      setError("ID card image must be smaller than 10MB.");
       return;
     }
 
@@ -216,7 +214,7 @@ export default function RegisterPage() {
       return;
     }
 
-    if (linkedinUrl && !linkedinUrl.toLowerCase().includes("linkedin.com/")) {
+    if (linkedinUrl && !/^https:\/\/(www\.)?linkedin\.com\//i.test(linkedinUrl.trim())) {
       setError("Please provide a valid LinkedIn URL (e.g. https://linkedin.com/in/yourprofile).");
       setLoading(false);
       return;
@@ -237,7 +235,10 @@ export default function RegisterPage() {
       const uploadRes = await api.auth.uploadIdCard(
         idCardFile,
         fullName.trim(),
-        rollNumber.trim() || localPart
+        rollNumber.trim() || localPart,
+        email,
+        year.startsWith("Alumni") ? "Alumni" : year,
+        isYearBack
       );
       const uploadedIdCardUrl = uploadRes.id_card_url;
 
@@ -280,10 +281,7 @@ export default function RegisterPage() {
         college_email: collegeEmail.trim(),
         otp: otp.trim(),
       });
-      if (res.access_token) {
-        await login(res.access_token);
-      }
-      setShowSuccessModal(true);
+      await login(res.access_token);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Verification failed.");
     } finally {
@@ -632,7 +630,7 @@ export default function RegisterPage() {
                     />
                     <p className="mt-1 text-[11px] text-slate-400">
                       {year.startsWith("1st") || year.startsWith("2nd")
-                        ? "Your official university roll number printed on your college ID card or fee receipt."
+                        ? "Show your email student ID and roll number together. If you only have an ERP ID, show your year on the receipt."
                         : "Your official AKTU roll number printed on your college ID enables instant automated verified badge activation."}
                     </p>
                   </div>
@@ -897,16 +895,6 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      <SuccessModal
-        isOpen={showSuccessModal}
-        title="Email Verified Successfully!"
-        message={`Welcome to CampusConnect${fullName ? `, ${fullName}` : ""}! Your college account (${collegeEmail}) is now verified and active.`}
-        actionText="Enter Campus Feed"
-        autoRedirectSeconds={3}
-        onAction={() => {
-          window.location.href = "/home";
-        }}
-      />
     </div>
   );
 }

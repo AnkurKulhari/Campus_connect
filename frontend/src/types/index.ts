@@ -14,7 +14,6 @@ export interface User {
   year?: string | null;
   is_year_back?: boolean;
   is_alumni?: boolean;
-  id_card_url?: string | null;
   is_id_verified?: boolean;
   linkedin_url?: string | null;
   last_academic_verified_at?: string | null;
@@ -33,7 +32,6 @@ export interface UserProfile {
   year?: string | null;
   is_year_back?: boolean;
   is_alumni?: boolean;
-  id_card_url?: string | null;
   is_id_verified?: boolean;
   linkedin_url?: string | null;
   last_academic_verified_at?: string | null;
@@ -146,6 +144,7 @@ export interface LastMessage {
 }
 
 export interface Conversation {
+  blocked_by_me?: boolean;
   id: number;
   participant: ConversationParticipant;
   last_message: LastMessage | null;

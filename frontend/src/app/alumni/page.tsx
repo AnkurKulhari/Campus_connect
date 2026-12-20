@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { api } from "@/lib/api";
+import { api, safeLink } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { UserProfile } from "@/types";
 import {
@@ -16,7 +16,6 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { LinkedinIcon } from "@/components/icons/LinkedinIcon";
-import { AuthGuard } from "@/components/AuthGuard";
 
 const BRANCH_FILTER_PILLS = [
   "All",
@@ -92,7 +91,7 @@ export default function AlumniCirclePage() {
   };
 
   return (
-    <AuthGuard>
+    <>
       <div className="mx-auto max-w-5xl px-4 py-6 sm:py-8 pb-24 lg:pb-8">
       {/* Header Banner - High contrast modern navy gradient */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-6 sm:p-10 text-white shadow-xl">
@@ -241,9 +240,9 @@ export default function AlumniCirclePage() {
 
               {/* Action Buttons */}
               <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                {alumnus.linkedin_url ? (
+                {safeLink(alumnus.linkedin_url, "linkedin.com") ? (
                   <a
-                    href={alumnus.linkedin_url}
+                    href={safeLink(alumnus.linkedin_url, "linkedin.com")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#0077b5]/10 py-2 text-xs font-semibold text-[#0077b5] dark:bg-[#0077b5]/20 dark:text-blue-300 hover:bg-[#0077b5] hover:text-white transition"
@@ -314,6 +313,6 @@ export default function AlumniCirclePage() {
         </div>
       )}
       </div>
-    </AuthGuard>
+    </>
   );
 }

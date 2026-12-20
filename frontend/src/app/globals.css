@@ -39,3 +39,10 @@ img, video {
   user-select: none !important;
   -webkit-user-drag: none !important;
 }
+
+@media (pointer: coarse) {
+  button, a[aria-label] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

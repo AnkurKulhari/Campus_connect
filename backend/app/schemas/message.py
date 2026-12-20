@@ -19,6 +19,11 @@ class MessageCreate(BaseModel):
 class MessageStart(BaseModel):
     message: str | None = None
 
+    @field_validator("message")
+    @classmethod
+    def validate_message(cls, value):
+        return MessageCreate.validate_content(value) if value is not None else None
+
 
 class MessageResponse(BaseModel):
     id: int
@@ -59,6 +64,7 @@ class LastMessageResponse(BaseModel):
 
 class ConversationResponse(BaseModel):
     id: int
+    blocked_by_me: bool = False
     participant: ConversationParticipant
     last_message: LastMessageResponse | None = None
     unread_count: int = 0
