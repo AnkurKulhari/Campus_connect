@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, Heart, MessageCircle } from "lucide-react";
 import { Brand } from "./Brand";
+import { ThemeToggle } from "./ThemeToggle";
 
 const views = [
   { tab: "Feed", title: "Life between", accent: "lectures.", copy: "Catch up with friends, find a club and see what’s happening around college.", name: "Anya Sharma", handle: "@anya", caption: "One free period well spent.", reply: "Same time tomorrow?" },
@@ -49,7 +50,10 @@ export function LandingPage() {
         <nav className="switcher" aria-label="Explore Unitter">
           {views.map(({ tab }, i) => <button key={tab} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>{tab}</button>)}
         </nav>
-        <Link href="/login" className="press paper">Sign in</Link>
+        <div className="public-actions">
+          <ThemeToggle />
+          <Link href="/login" className="press paper">Sign in</Link>
+        </div>
       </header>
       <div className="hero">
         <div className="intro">

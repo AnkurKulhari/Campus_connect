@@ -22,39 +22,152 @@
   --color-blue-700: #415681;
   --color-blue-800: #30416b;
   --color-blue-900: #1c233e;
+
+  /* Keep high-contrast text on tinted panels separate from solid button fills. */
+  --background-color-slate-900: light-dark(var(--color-slate-900), #435a86);
+  --text-color-slate-300: light-dark(var(--color-slate-300), #98abce);
+  --text-color-blue-50: light-dark(var(--color-blue-50), #eef3ff);
+  --text-color-blue-100: light-dark(var(--color-blue-100), #eef3ff);
+  --text-color-blue-200: light-dark(var(--color-blue-200), #eef3ff);
+  --text-color-blue-500: light-dark(var(--color-blue-500), #a9c1ff);
+  --text-color-blue-600: light-dark(var(--color-blue-600), var(--link));
+  --text-color-blue-700: light-dark(var(--color-blue-700), var(--link));
+  --text-color-rose-500: light-dark(var(--color-rose-500), #ffacb9);
+  --text-color-rose-600: light-dark(var(--color-rose-600), #ffacb9);
+  --text-color-rose-700: light-dark(var(--color-rose-700), #ffacb9);
+  --text-color-rose-800: light-dark(var(--color-rose-800), #ffacb9);
+  --text-color-red-600: light-dark(var(--color-red-600), #ffacb9);
+  --text-color-red-700: light-dark(var(--color-red-700), #ffacb9);
+  --text-color-pink-600: light-dark(var(--color-pink-600), #ffacb9);
+  --text-color-amber-500: light-dark(var(--color-amber-500), #ffda94);
+  --text-color-amber-600: light-dark(var(--color-amber-600), #ffda94);
+  --text-color-amber-700: light-dark(var(--color-amber-700), #ffda94);
+  --text-color-amber-800: light-dark(var(--color-amber-800), #ffda94);
+  --text-color-amber-900: light-dark(var(--color-amber-900), #ffda94);
+  --text-color-amber-950: light-dark(var(--color-amber-950), #ffda94);
+  --text-color-emerald-600: light-dark(var(--color-emerald-600), #86ebc8);
+  --text-color-emerald-700: light-dark(var(--color-emerald-700), #86ebc8);
+  --text-color-green-600: light-dark(var(--color-green-600), #86ebc8);
 }
 
 :root {
+  color-scheme: light;
   --ink: #1c233e;
+  --canvas: var(--lime);
+  --surface: #fff;
+  --field: #fff;
+  --edge: var(--ink);
+  --shadow: var(--ink);
+  --link: var(--blue);
+  --accent: var(--blue);
+  --action: var(--blue);
+  --on-action: white;
+  --on-lime: #1c233e;
+  --selected: var(--lime);
+  --on-selected: var(--on-lime);
+  --chat: #f4f5fb;
+  --chat-head: #e1e8fc;
   --blue: #53699b;
   --lime: #dfed89;
   --pale: #f8fae9;
   --mist: #eff1f9;
   --line: #cbd0de;
   --muted: #555f79;
-  --rule: 1.6px solid var(--ink);
-  --lift: 3px 4px 0 var(--ink);
+  --rule: 1.6px solid var(--edge);
+  --lift: 3px 4px 0 var(--shadow);
 }
+
+/* Dark by default. The stored light preference is applied before first paint. */
+:root:not([data-theme="light"]) {
+  color-scheme: dark;
+  --canvas: #161e36;
+  --mist: #12192d;
+  --surface: #202b48;
+  --field: #151e35;
+  --ink: #f4f6ff;
+  --muted: #b9c5e0;
+  --line: #3a496b;
+  --edge: #516184;
+  --shadow: #090f21;
+  --accent: var(--lime);
+  --link: #b5cbff;
+  --action: var(--lime);
+  --on-action: var(--on-lime);
+  --selected: #37486e;
+  --on-selected: var(--ink);
+  --pale: #303f5f;
+  --chat: #161f36;
+  --chat-head: #283757;
+
+  --color-slate-50: #293655;
+  --color-slate-100: #303f60;
+  --color-slate-200: #3b4a6c;
+  --color-slate-300: #556589;
+  --color-slate-400: #adbcd9;
+  --color-slate-500: var(--muted);
+  --color-slate-600: #c6d2ec;
+  --color-slate-700: #d9e2f9;
+  --color-slate-800: #e8eeff;
+  --color-slate-900: var(--ink);
+  --color-blue-500: #627fbd;
+  --color-blue-50: #2a395c;
+  --color-blue-100: #33456c;
+  --color-blue-200: #4a608e;
+  --color-blue-400: #a9c1ff;
+  --color-blue-800: #cadbff;
+  --color-blue-900: #e2ebff;
+  --color-rose-50: #422639;
+  --color-rose-100: #543046;
+  --color-rose-200: #8b4960;
+  --color-red-50: #452734;
+  --color-red-100: #572b3b;
+  --color-amber-50: #3d3229;
+  --color-amber-100: #493a2a;
+  --color-amber-200: #86643a;
+  --color-emerald-50: #173c3e;
+  --color-emerald-200: #347367;
+  --color-green-100: #1e4941;
+}
+
+/* Preserve translucent white overlays on photos. */
+@layer utilities {
+  .bg-white { background-color: var(--surface); }
+  :where(:root:not([data-theme="light"])) .text-\[\#0077b5\] { color: var(--link); }
+}
+
+:root:not([data-theme="light"]) :is(input, textarea)::placeholder { color: #a8b7d4; }
 body { color: var(--ink); background: var(--mist); font-family: var(--font-sans); letter-spacing: -.018em; }
 h1, h2, h3, h4 { letter-spacing: -.04em; }
 button, select, summary { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
-::selection { background: var(--ink); color: white; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 4px; }
+::selection { background: var(--ink); color: var(--surface); }
 img, video { -webkit-touch-callout: none; user-select: none; -webkit-user-drag: none; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 32px; line-height: 1; font-weight: 880; letter-spacing: -.075em; color: var(--ink); width: fit-content; }
+html:not([data-theme="light"]) .brand img { border-radius: 30%; outline: 1px solid var(--edge); }
+.theme-toggle > span { display: inline-flex; align-items: center; gap: 10px; }
+html[data-theme="light"] .to-light, html:not([data-theme="light"]) .to-dark { display: none; }
+.public-actions { display: flex; align-items: center; gap: 12px; }
+.public-actions .theme-toggle { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+.public-actions .theme-toggle:hover { background: var(--surface); }
+.public-actions .theme-toggle span span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 420px) {
+  .public-actions { gap: 2px; }
+  .public-bar .brand { font-size: 23px; gap: 6px; }
+  .public-bar .brand img { width: 32px; height: 32px; }
+}
 .press, .sheet button[type=submit] {
   display: inline-flex; align-items: center; justify-content: center; gap: 12px;
   border-radius: 99px; padding: 0 25px; min-height: 48px;
-  background: var(--blue); color: white; border: var(--rule); box-shadow: var(--lift);
+  background: var(--action); color: var(--on-action); border: var(--rule); box-shadow: var(--lift);
   font-size: 16px; font-weight: 680; letter-spacing: -.02em;
   transition: translate .15s, box-shadow .15s, background .15s;
 }
-.press.paper { background: white; color: var(--ink); }
-.press:hover, .sheet button[type=submit]:enabled:hover { translate: 1px 2px; box-shadow: 2px 2px var(--ink); }
+.press.paper { background: var(--surface); color: var(--ink); }
+.press:hover, .sheet button[type=submit]:enabled:hover { translate: 1px 2px; box-shadow: 2px 2px var(--shadow); }
 .press:active, .sheet button[type=submit]:active { translate: 3px 4px; box-shadow: none; }
 .press:disabled, .sheet button[type=submit]:disabled { opacity: .65; }
-.switcher { display: flex; align-items: center; padding: 4px; background: white; border: var(--rule); border-radius: 100px; box-shadow: var(--lift); }
+.switcher { display: flex; align-items: center; padding: 4px; background: var(--surface); border: var(--rule); border-radius: 100px; box-shadow: var(--lift); }
 .switcher button, .switcher a { padding: 0 20px; display: grid; place-items: center; height: 42px; border-radius: 50px; font-weight: 650; font-size: 15px; }
 .switcher :where(button,a):hover { background: var(--mist); }
 .switcher [aria-pressed=true], .switcher [aria-current=page] { background: var(--blue); color: white; }

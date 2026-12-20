@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Brand } from "./Brand";
+import { ThemeToggle } from "./ThemeToggle";
 import { Preview } from "./LandingPage";
 
 export function AccountPage({ title, subtitle, register = false, children }: {
@@ -8,7 +9,10 @@ export function AccountPage({ title, subtitle, register = false, children }: {
   return <div className="account">
     <header className="public-bar">
       <Brand />
-      <Link className="press paper" href={register ? "/login" : "/register"}>{register ? "Sign in" : "Join Unitter"}</Link>
+      <div className="public-actions">
+        <ThemeToggle />
+        <Link className="press paper" href={register ? "/login" : "/register"}>{register ? "Sign in" : "Join Unitter"}</Link>
+      </div>
     </header>
     <div className="account-body">
       <aside aria-hidden><Preview index={register ? 0 : 1}/></aside>

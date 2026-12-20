@@ -9,6 +9,7 @@ import { UserProfile } from "@/types";
 import { Bell, MessageCircle, Search } from "lucide-react";
 import { api } from "@/lib/api";
 import { Brand } from "./Brand";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Avatar({ person }: { person: { full_name: string; profile_picture?: string | null } }) {
   return <span className="avatar">
@@ -110,6 +111,7 @@ export function Navbar() {
             <Link href={"/profile/" + user.username}>My profile</Link>
             <Link href="/search">Find people</Link>
             <Link href="/alumni">Alumni</Link>
+            <ThemeToggle />
             <button onClick={logout}>Sign out</button>
           </div>
         </details>

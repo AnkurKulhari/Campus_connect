@@ -16,7 +16,18 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `
+          try {
+            if (localStorage.getItem("unitter-theme") === "light") {
+              document.documentElement.dataset.theme = "light";
+            }
+          } catch {
+            console.warn("Theme preference unavailable. Using dark theme.");
+          }
+        ` }} />
+      </head>
       <body>
         <AuthProvider>
           <Navbar />
